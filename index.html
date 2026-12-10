@@ -566,6 +566,11 @@ function vCatalog(){
   var sl=r.slice((S.page-1)*per,S.page*per);
   function opt(v,l,cur){return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(l)+'</option>'}
   var pg='';for(var i=1;i<=pages;i++)pg+='<button data-pg="'+i+'"'+(i===S.page?' aria-current="true"':'')+' aria-label="صفحه '+i.toLocaleString('fa-IR')+'">'+i.toLocaleString('fa-IR')+'</button>';
+  var jq=norm(S.q),jcatHtml='';
+  if(jq&&jq.length>=2){loadJCat();var jm=JCAT.filter(function(x){return norm((x.n||'')+' '+(x.c||'')).indexOf(jq)>=0}).slice(0,30);
+    jcatHtml='<div class="card" style="padding:16px;margin-top:18px"><h2 style="font-size:18px;margin-bottom:6px">آرشیو قطعات قدیمی (فقط استعلامی)</h2><p class="muted" style="font-size:13px;margin:0 0 10px">این‌ها از آرشیو قدیمی شرکت است؛ قیمت و موجودی روی سایت ثبت نشده — برای استعلام قیمت و موجودی تماس بگیرید یا پیام واتساپ بفرستید.</p>'+
+    (jcatLoadState===1?'<p class="muted">در حال جست‌وجو در آرشیو…</p>':jm.length?'<div class="tw"><table class="pf" style="min-width:420px"><thead><tr><th>کد</th><th>نام قطعه</th></tr></thead><tbody>'+jm.map(function(x){return '<tr><td class="lat">'+esc(x.c||'—')+'</td><td>'+esc(x.n||'—')+'</td></tr>'}).join('')+'</tbody></table></div>'+(JCAT.length&&jm.length===30?'<p class="muted" style="font-size:12px;margin-top:6px">فقط ۳۰ نتیجه اول نشان داده می‌شود.</p>':''):jcatLoadState===2?'<p class="muted">موردی در آرشیو پیدا نشد.</p>':'')+
+    '<div class="row" style="margin-top:10px"><a class="btn" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('سلام، استعلام قیمت/موجودی برای: '+S.q)+'" target="_blank" rel="noopener" style="background:#25D366;color:#06210F">استعلام در واتساپ</a><a class="btn ghost" style="color:var(--ink)" href="tel:'+CFG.phone+'">تماس</a></div></div>'}
   setView('<div class="wrap" style="padding-top:28px"><h1 style="font-size:30px;margin-bottom:16px">کاتالوگ محصولات</h1>'+
   '<div class="chips" role="group" aria-label="سری">'+[['','همه سری‌ها'],['20V','20V'],['25V','25V'],['35V','35V'],['45V','45V'],['DBL','دوبل'],['FSH','صیادی'],['PST','پیستونی'],['OTH','سایر']].map(function(x){return '<button class="chip lat" data-sr="'+x[0]+'" aria-pressed="'+(S.ser===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="chips" role="group" aria-label="گروه محصول"><button class="chip" data-cat="" aria-pressed="'+(!S.cat)+'">همه</button>'+CKS.map(function(c){return '<button class="chip" data-cat="'+esc(c.c)+'" aria-pressed="'+(S.cat===c.c)+'">'+esc(c.c)+' ('+fmt(c.n)+')</button>'}).join('')+'</div>'+
   '<div class="card bar"><label>جست‌وجو (نام یا کد)<input id="fq" type="search" value="'+esc(S.q)+'" placeholder="مثلاً 35V یا شافت"></label>'+
@@ -574,7 +579,7 @@ function vCatalog(){
   '<label>مرتب‌سازی<select id="fs">'+opt('def','پیش‌فرض',S.sort)+opt('pa','ارزان‌ترین',S.sort)+opt('pd','گران‌ترین',S.sort)+opt('off','بیشترین تخفیف',S.sort)+'</select></label>'+
   '<div class="row"><button class="btn dark" id="vg" aria-pressed="'+(S.view==='grid')+'">شبکه‌ای</button><button class="btn dark" id="vl" aria-pressed="'+(S.view==='list')+'">فهرستی</button></div></div>'+
   '<p class="muted" role="status">'+fmt(r.length)+' محصول یافت شد.</p>'+
-  (r.length?'<div class="'+(S.view==='list'?'list':'')+'"><div class="grid">'+sl.map(pcard).join('')+'</div></div>'+(pages>1?'<div class="pager">'+pg+'</div>':''):'<div class="card empty"><h2>محصولی پیدا نشد</h2><p class="muted">فیلترها را کم کنید یا برای استعلام با ما تماس بگیرید.</p><a class="btn" href="#contact">استعلام قیمت</a></div>')+'</div>');
+  (r.length?'<div class="'+(S.view==='list'?'list':'')+'"><div class="grid">'+sl.map(pcard).join('')+'</div></div>'+(pages>1?'<div class="pager">'+pg+'</div>':''):'<div class="card empty"><h2>محصولی پیدا نشد</h2><p class="muted">فیلترها را کم کنید یا برای استعلام با ما تماس بگیرید.</p><a class="btn" href="#contact">استعلام قیمت</a></div>')+jcatHtml+'</div>');
   document.title='کاتالوگ محصولات | هیدرولیک صنعت دانا';
   var rr=function(){S.page=1;vCatalog()};
   $('#fq').addEventListener('input',function(e){S.q=e.target.value;S.page=1;var pos=e.target.selectionStart;vCatalog();var n=$('#fq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}});
@@ -914,7 +919,8 @@ function tDebt(){var l=ls('hsd_debt',[]),q=norm(A.dq||'');
     $$('[data-ddel]').forEach(function(b){b.onclick=function(){if(!confirm('این ردیف حذف شود؟'))return;var l2=ls('hsd_debt',[]);l2.splice(+b.dataset.ddel,1);sv('hsd_debt',l2);vAdmin()}})}}}
 var sanLoadState=0;
 var JCAT=[],jcatLoadState=0;
-function tJCat(){if(!jcatLoadState){jcatLoadState=1;jf('jam_catalog.json').then(function(d){JCAT=d||[];jcatLoadState=2;if(A.tab==='jcat')vAdmin()}).catch(function(){jcatLoadState=0})}
+function loadJCat(){if(jcatLoadState)return;jcatLoadState=1;jf('jam_catalog.json').then(function(d){JCAT=d||[];jcatLoadState=2;if(typeof A!=='undefined'&&A.tab==='jcat')vAdmin();if(location.hash==='#catalog')vCatalog()}).catch(function(){jcatLoadState=0})}
+function tJCat(){loadJCat();
   var q=norm(A.jcq||'');
   var all=q?JCAT.filter(function(r){return norm((r.n||'')+' '+(r.c||'')+' '+(r.d||'')).indexOf(q)>=0}):JCAT;
   var PS=60,pg=A.jcp||1,tp=Math.max(1,Math.ceil(all.length/PS)),pg2=Math.min(pg,tp),page=q?all.slice((pg2-1)*PS,pg2*PS):all.slice(0,PS);
