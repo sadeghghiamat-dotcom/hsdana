@@ -811,7 +811,7 @@ function vAdmin(sub){document.title='مدیریت | هیدرولیک صنعت د
   if(a.pin!==FIXED_ADM_HASH){a.pin=FIXED_ADM_HASH;admSave(a)}
   if(!okSess()){setView('<div class="wrap sec" style="max-width:520px"><div class="card fs" style="padding:24px"><h1 style="font-size:24px">ورود مدیریت</h1><label class="fld">رمز<input id="p1" type="password" autocomplete="current-password"></label><div class="err" id="pe" role="alert"></div><button class="btn" id="pgo">ورود</button></div></div>');
     var go=function(){hashPin($('#p1').value).then(function(h){if(h===a.pin){setSess();vAdmin(sub)}else $('#pe').textContent='رمز درست نیست.'})};$('#pgo').onclick=go;$('#p1').onkeydown=function(e){if(e.key==='Enter')go()};return}
-  loadContacts();
+  loadContacts();loadJCat();loadJInv();loadJCash();
   var m=/^inv-(.+)$/.exec(sub||'');if(m)return vInv(m[1]);
   var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['con','دفترچه تلفن ('+fn(CONTACTS.length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
   var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,con:tCon,san:tSan,acc:tAcc,prod:tProd,parts:tParts,cal:tCal,set:tSet}[A.tab]();
@@ -961,23 +961,23 @@ function loadJInv(){if(jinvLoadState)return;jinvLoadState=1;Promise.all(['jam_in
 function merge1405Once(){if(ls('hsd_jinv1405_merged',false))return;
   var cands=JINV.filter(function(r){return (r.date||'').indexOf('1405/')===0});
   if(cands.length){var il=invs();cands.forEach(function(r){il.unshift(jamToInv(r))});sv('hsd_inv',il)}
-  sv('hsd_jinv1405_merged',true);if(A.tab)vAdmin()}
+  sv('hsd_jinv1405_merged',true);if(A.tab&&!inSingleInv())vAdmin()}
 function fixJamPartyNamesOnce(){if(ls('hsd_jamname_fixed',false))return;
   var il=invs(),ch=0,re=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
-  il.forEach(function(v){if(!v.note||v.note.indexOf('تبدیل‌شده از سابقهٔ حساب')<0)return;
+  il.forEach(function(v){if(!v.note||!isJamNote(v.note))return;
     if(!jamIsLbl(v.cust.n)&&v.cust.n)return;
     var m=re.exec(v.note);if(!m)return;var deb=m[1].trim(),cre=m[2].trim(),fixed=jamParty({deb:deb,cre:cre});
     if(fixed&&fixed!==v.cust.n){v.cust.n=fixed;ch++}});
-  if(ch)sv('hsd_inv',il);sv('hsd_jamname_fixed',true);if(ch&&A.tab)vAdmin()}
+  if(ch)sv('hsd_inv',il);sv('hsd_jamname_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function fixJamSerialsOnce(){if(ls('hsd_jamserial_fixed',false))return;
   var il=invs(),ch=0,reNo=/سند #([^(]*?)\s*\(/,reBC=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
-  il.forEach(function(v){if(!v.note||v.note.indexOf('تبدیل‌شده از سابقهٔ حساب')<0)return;
+  il.forEach(function(v){if(!v.note||!isJamNote(v.note))return;
     if(v.items.some(function(it){return it.sn&&it.sn.length}))return;
     var mNo=reNo.exec(v.note);if(!mNo)return;var fno=mNo[1].trim();
     var cands=JINV.filter(function(r){return String(r.no)===fno&&r.date===v.date});
     if(!cands.length)return;var ser=jamSerials(cands[0].desc);if(!ser.length)return;
     jamAssignSerials(v.items,ser);ch++});
-  if(ch)sv('hsd_inv',il);sv('hsd_jamserial_fixed',true);if(ch&&A.tab)vAdmin()}
+  if(ch)sv('hsd_inv',il);sv('hsd_jamserial_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function jamKnd(r){var deb=r.deb||'',cre=r.cre||'';
   if(cre.indexOf('برگشت از فروش')>=0||deb.indexOf('برگشت از فروش')>=0)return 'sret';
   if(cre.indexOf('برگشت از خريد')>=0||deb.indexOf('برگشت از خريد')>=0||cre.indexOf('برگشت از خرید')>=0||deb.indexOf('برگشت از خرید')>=0)return 'pret';
@@ -986,6 +986,8 @@ function jamKnd(r){var deb=r.deb||'',cre=r.cre||'';
   return 'sale'}
 var JAM_LBL=['برگشت از فروش','برگشت از خريد','برگشت از خرید','فروش','خريد','خرید'];
 function jamIsLbl(s){s=(s||'').trim();return JAM_LBL.indexOf(s)>=0}
+function isJamNote(note){return !!note&&(note.indexOf('تبدیل‌شده از سابقهٔ حساب')>=0||note.indexOf('سند واقعی از سابقهٔ حساب جم')>=0)}
+function inSingleInv(){return /^#admin-inv-/.test(location.hash||'')}
 function jamParty(r){var deb=r.deb||'',cre=r.cre||'',dL=jamIsLbl(deb),cL=jamIsLbl(cre);
   if(dL&&!cL)return cre;if(cL&&!dL)return deb;
   var knd=jamKnd(r);return (knd==='purchase'||knd==='pret')?(cre||deb):(deb||cre)}
@@ -995,10 +997,25 @@ function jamAssignSerials(items,ser){if(!ser.length||!items.length)return;
   if(items.length===1){items[0].sn=ser.slice(0,60);return}
   if(ser.length===items.length){items.forEach(function(it,i){it.sn=[ser[i]]});return}
   items[0].sn=ser.slice(0,60)}
-function jamToInv(r){var knd=jamKnd(r),custName=jamParty(r),ser=jamSerials(r.desc);
+function jamCustLookup(name){var nn=norm(name||'');if(!nn)return null;
+  var c=ls('hsd_cust',[]).filter(function(x){return norm((x.fn||'')+' '+(x.ln||''))===nn})[0];
+  if(c)return {src:'مشتریان',m:c.m||'',ad:c.ad||'',ct:c.ct||'',nc:c.nc||'',co:c.co||''};
+  var d=ls('hsd_debt',[]).filter(function(x){return norm(x.n||'')===nn})[0];
+  if(d)return {src:'بدهکاران',m:d.m||'',ad:d.ad||'',ct:d.ct||'',nc:'',co:''};
+  var s=ls('hsd_sup',[]).filter(function(x){return norm((x.fn||'')+' '+(x.ln||''))===nn})[0];
+  if(s)return {src:'تامین‌کنندگان',m:s.m||'',ad:s.ad||'',ct:s.ct||'',nc:s.nc||'',co:s.co||''};
+  var b=(typeof CONTACTS!=='undefined'?CONTACTS:[]).filter(function(x){return norm(x.n||'')===nn})[0];
+  if(b)return {src:'دفترچه تلفن',m:b.m||'',ad:b.ad||'',ct:'',nc:'',co:''};
+  return null}
+function jamFindCashMatch(party,amt){if(jcashLoadState!==2||!amt)return null;var np=norm(party||'');if(!np)return null;
+  var cands=JCASH.filter(function(c){return Math.round(num(c.amt))===Math.round(amt)&&(norm(c.deb||'')===np||norm(c.cre||'')===np)});
+  return cands.length===1?cands[0]:null}
+function jamToInv(r){var knd=jamKnd(r),custName=jamParty(r),ser=jamSerials(r.desc),look=jamCustLookup(custName)||{};
   var items=(r.items||[]).map(function(it){return {t:it.n,k:it.c,d:(it.b?'برند/نوع: '+it.b:''),q:it.q||1,u:it.up||0,off:0}});
   jamAssignSerials(items,ser);
-  return {no:nextNo(),knd:knd,date:r.date,cust:{n:custName,m:'',ct:'',ad:'',nc:'',co:''},items:items,disc:r.disc||0,ship:0,tax:0,note:'تبدیل‌شده از سابقهٔ حساب، سند #'+r.no+' (بدهکار: '+(r.deb||'—')+' / بستانکار: '+(r.cre||'—')+(ser.length?' / سریال: '+ser.join('، '):'')+') — طرف حساب: '+(custName||'—')+'.',st:'پیش‌فاکتور',sl:true,sn:true,due:'',pays:[]}}
+  var pays=[],st='صادر شده',cm=jamFindCashMatch(custName,num(r.amt));
+  if(cm){pays.push({d:cm.date,a:num(cm.amt),m:'نقد',acc:'',ref:'تطبیق خودکار با تسویهٔ جم، سند #'+cm.doc});st='پرداخت‌شده'}
+  return {no:nextNo(),knd:knd,date:r.date,cust:{n:custName,m:look.m||'',ct:look.ct||'',ad:look.ad||'',nc:look.nc||'',co:look.co||''},items:items,disc:r.disc||0,ship:0,tax:0,note:'سند واقعی از سابقهٔ حساب جم، سند #'+r.no+' (بدهکار: '+(r.deb||'—')+' / بستانکار: '+(r.cre||'—')+(ser.length?' / سریال: '+ser.join('، '):'')+') — طرف حساب: '+(custName||'—')+(look.src?' — اطلاعات تماس از «'+look.src+'» تکمیل شد':'')+(cm?' — تسویهٔ منطبق پیدا و ثبت شد':'')+'.',st:st,sl:true,sn:true,due:'',pays:pays}}
 function jamSerialBlock(){loadJInv();
   var qraw=(A.jsq||'').trim(),q=qraw.replace(/\D/g,'');
   var hits=[];if(q.length>=4){JINV.forEach(function(r){var ser=jamSerials(r.desc);if(ser.indexOf(q)>=0)hits.push(r)});
@@ -1019,7 +1036,7 @@ function jamInvBlock(){loadJInv();
    (l.length?'<div class="row noprint" style="margin-bottom:8px"><button class="chip" id="jibulk">تبدیل دسته‌جمعی همهٔ '+fn(l.length)+' نتیجهٔ این جست‌وجو</button></div>':'')+
    (page.length?page.map(function(r,ix){var gi=l.indexOf(r);return '<div class="card" style="padding:14px;margin-bottom:10px">'+
      '<div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><b class="lat">#'+esc(r.no)+'</b> — <span class="lat">'+esc(r.date)+'</span> — '+esc(KL(jamKnd(r)))+'</div><div><b>'+fmt(r.amt)+' ریال</b></div></div>'+
-     '<div style="font-size:13.5px;margin-top:4px"><b>طرف حساب: '+esc(jamParty(r)||'—')+'</b> &nbsp; <span class="muted">(بدهکار: '+esc(r.deb||'—')+' &nbsp; بستانکار: '+esc(r.cre||'—')+')</span>'+(function(){var ser=jamSerials(r.desc);return ser.length?' &nbsp; <b>سریال پمپ/کارتریج: <span class="lat">'+ser.map(esc).join('، ')+'</span></b>':(r.desc?' &nbsp; شرح: '+esc(r.desc):'')})()+'</div>'+
+     '<div style="font-size:13.5px;margin-top:4px"><b>طرف حساب: '+esc(jamParty(r)||'—')+'</b>'+(function(){var lk=jamCustLookup(jamParty(r));return lk?' <span class="tag off" style="font-size:10px">در «'+lk.src+'» سایت هم ثبت شده'+(lk.m?' — '+esc(lk.m):'')+'</span>':''})()+' &nbsp; <span class="muted">(بدهکار: '+esc(r.deb||'—')+' &nbsp; بستانکار: '+esc(r.cre||'—')+')</span>'+(function(){var ser=jamSerials(r.desc);return ser.length?' &nbsp; <b>سریال پمپ/کارتریج: <span class="lat">'+ser.map(esc).join('، ')+'</span></b>':(r.desc?' &nbsp; شرح: '+esc(r.desc):'')})()+'</div>'+
      (r.items&&r.items.length?'<div class="tw" style="margin-top:8px"><table class="pf" style="min-width:420px"><thead><tr><th>کد</th><th>نام کالا</th><th>نوع/برند</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>'+r.items.map(function(it){return '<tr><td class="lat">'+esc(it.c||'—')+'</td><td>'+esc(it.n||'—')+'</td><td>'+esc(it.b||'—')+'</td><td class="lat">'+fn(it.q)+'</td><td class="lat">'+fmt(it.up)+'</td><td class="lat">'+fmt(it.tp)+'</td></tr>'}).join('')+'</tbody></table></div>':'')+
      '<div class="row noprint" style="margin-top:8px"><button class="chip" data-jiconv="'+gi+'">تبدیل به فاکتور واقعی و قابل‌ویرایش</button></div>'+
      '</div>'}).join(''):'<div class="card empty"><p>موردی با این جست‌وجو پیدا نشد.</p></div>'))+
@@ -1198,6 +1215,11 @@ function vInv(no){var l=invs(),ix=-1;l.forEach(function(v,i){if(v.no===no)ix=i})
   function cat(){var q=norm(AD.q||''),ps=P.filter(function(p){return !p.hid&&(!q||norm(T(p)+' '+(p.k||'')+' '+(p.kw||'')).indexOf(q)>=0)}).slice(0,60),p=byId[AD.pid],h='<div class="card noprint" style="padding:12px;margin:10px 0;background:#FBF8F1"><b>افزودن از کاتالوگ (با گزینه‌ها)</b><div class="row" style="margin-top:6px"><input id="cq" placeholder="جست‌وجو: 25V21، پمپ دوبل، ساینا…" value="'+esc(AD.q)+'" style="flex:1 1 180px"><select id="cps" style="flex:2 1 260px"><option value="">انتخاب محصول…</option>'+ps.map(function(x){return '<option value="'+x.id+'"'+(x.id===AD.pid?' selected':'')+'>'+esc(T(x))+'</option>'}).join('')+'</select></div>';
     if(p){var sel=AD.sel&&AD.sel.length===p.op.length?AD.sel:selOf(p);AD.sel=sel;var pi=priceOf(p,sel);h+='<div class="row" style="margin-top:8px;align-items:flex-end">'+p.op.map(function(o,i){return '<label class="fld" style="margin:0">'+esc(o.n)+'<select data-co="'+i+'">'+o.v.map(function(x){return '<option'+(sel[i]===x?' selected':'')+(okHere(p,sel,i,x)?'':' style="color:#999"')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'}).join('')+'<label class="fld" style="margin:0">تعداد<input id="cqty" value="1" style="width:60px"></label><div><div class="lat muted" style="font-size:12px">'+esc(pcode(p,sel))+'</div><b>'+(pi.bad?'ترکیب موجود نیست':fmt(pi.f)+' '+CFG.cur)+'</b></div><button class="btn" id="cadd">افزودن به فاکتور</button></div>'}
     return h+'</div>'}
+  function sercat(){loadJInv();var qraw=(AD.jsq||'').trim(),q=qraw.replace(/\D/g,'');
+    var hits=[];if(q.length>=4&&jinvLoadState===2){JINV.forEach(function(r){var ser=jamSerials(r.desc);if(ser.indexOf(q)>=0)hits.push(r)});hits.sort(function(a,b){return dNum(jparse(b.date))-dNum(jparse(a.date))})}
+    return '<div class="card noprint" style="padding:12px;margin:10px 0;background:#F6F8FA"><b>جست‌وجوی سریال پمپ/کارتریج</b><div class="muted" style="font-size:12.5px;margin:4px 0">این بخش جدا از افزودن قطعه است — فقط برای پیدا کردن سابقهٔ یک سریال؛ چیزی به این فاکتور اضافه نمی‌کند.'+(jinvLoadState!==2?' (در حال بارگذاری سوابق…)':'')+'</div><div class="row"><input id="jsq2" class="lat" placeholder="سریال ۵ یا ۶ رقمی، مثلاً 56675" value="'+esc(AD.jsq||'')+'" style="max-width:240px"></div>'+
+     (qraw?(q.length<4?'<div class="muted" style="font-size:13px;margin-top:6px">سریال را کامل (۵ یا ۶ رقم) وارد کنید.</div>':
+       (hits.length?'<div class="tw" style="margin-top:8px"><table class="pf" style="min-width:560px"><thead><tr><th>تاریخ</th><th>نوع</th><th>طرف حساب</th><th>مبلغ</th><th>سند</th></tr></thead><tbody>'+hits.slice(0,30).map(function(r){return '<tr><td class="lat">'+esc(r.date)+'</td><td>'+esc(KL(jamKnd(r)))+'</td><td>'+esc(jamParty(r)||'—')+'</td><td class="lat">'+fmt(r.amt)+'</td><td class="lat">'+esc(r.no)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="muted" style="margin-top:6px">سریالی با این عدد پیدا نشد.</div>')):'')+'</div>'}
   function pcat(){loadJCat();var hq=norm(AD.hq||''),jcHits=hq.length>=2?jcatFilter(hq,''):[];
     return '<div class="card noprint" style="padding:12px;margin:10px 0;background:#F6F8FA"><b>افزودن قطعه راهسازی (بانک اطلاعاتی یا دستی)</b><div class="muted" style="font-size:12.5px;margin-top:4px">جست‌وجو هم‌زمان در قطعات ثبت‌شدهٔ خودتان و بانک اطلاعاتی قدیمی ('+fn(JCAT.length)+' قلم؛ با شماره فنی، نام یا نام دستگاه) است.</div><div class="row" style="margin-top:6px"><input id="hq2" placeholder="جست‌وجو با شماره فنی یا نام" value="'+esc(AD.hq||'')+'" style="flex:1 1 200px"><select id="hps" style="flex:2 1 260px"><option value="">انتخاب…</option>'+
      (P.filter(function(p){return p.ap&&p.id!==19999&&norm(p.kw+' '+alnum(p.pno)).indexOf(hq)>=0}).slice(0,40).map(function(p){return '<option value="p:'+p.id+'">'+esc(p.pno+' — '+p.t+(p.model?' ('+p.model+')':''))+'</option>'}).join(''))+
@@ -1210,7 +1232,7 @@ function vInv(no){var l=invs(),ix=-1;l.forEach(function(v,i){if(v.no===no)ix=i})
   '<div class="fr" style="margin:14px 0"><label class="fld noprint" style="position:relative">نام '+pw+' (تایپ کنید تا از دفترچه تلفن/مشتریان پیشنهاد بیاید)<input id="cn" value="'+esc(v.cust.n)+'" autocomplete="off"><div id="cnr" style="position:absolute;inset-inline:0;top:100%;z-index:21;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto;display:none"></div></label><label class="fld">تلفن<input id="cm" value="'+esc(v.cust.m)+'"></label><label class="fld">شهر<input id="cc" value="'+esc(v.cust.ct)+'"></label></div><div class="fr" style="margin-bottom:8px"><label class="fld">کد ملی<input id="cnc" class="lat" inputmode="numeric" maxlength="10" value="'+esc(v.cust.nc||'')+'"></label><label class="fld">کد/شناسه حقوقی شرکت<input id="cco" class="lat" inputmode="numeric" maxlength="11" value="'+esc(v.cust.co||'')+'"></label><label class="fld noprint" style="position:relative">جست‌وجوی '+pw+' ذخیره‌شده<input id="csq" placeholder="نام، موبایل، کد ملی…" autocomplete="off"><div id="csr" style="position:absolute;inset-inline:0;top:100%;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto;display:none"></div></label></div><label class="fld" style="margin-bottom:6px">آدرس<input id="ca" value="'+esc(v.cust.ad)+'"></label><div class="noprint" style="margin-bottom:14px"><button class="chip" id="csave" type="button">ذخیره این '+pw+' در فهرست</button> <button class="chip" id="cnew" type="button">+ '+pw+' جدید (پاک‌کردن فرم)</button> <input id="cfast" placeholder="چسباندن نام و شماره (هر فرمت) و Enter" style="min-width:260px"></div>'+
   '<div class="fr" style="margin-bottom:12px"><label class="fld">تاریخ فاکتور (مثل 1405/09/18) <input id="idt" class="lat" value="'+esc(v.date)+'"></label><label class="fld">وضعیت'+sel2('ist',ST_INV,v.st)+'</label><label class="fld">تاریخ تسویه حساب<input id="idu" class="lat" placeholder="1405/10/05" value="'+esc(v.due||'')+'"></label></div>'+
   '<div class="tw"><table class="pf" style="min-width:760px"><thead><tr><th style="text-align:right">شرح کالا / گزینه‌ها</th><th>کد</th><th>سریال</th><th>تعداد</th><th>قیمت واحد ('+CFG.cur+')</th><th>تخفیف٪</th><th>مبلغ</th><th class="noprint"></th></tr></thead><tbody id="irows">'+rows()+'</tbody></table></div>'+
-  '<div class="row noprint" style="margin:10px 0"><button class="btn ghost" style="color:var(--ink)" id="iad">+ ردیف خالی</button></div><div id="icat" class="noprint">'+cat()+'</div><div id="ipc" class="noprint">'+pcat()+'</div>'+
+  '<div class="row noprint" style="margin:10px 0"><button class="btn ghost" style="color:var(--ink)" id="iad">+ ردیف خالی</button></div><div id="icat" class="noprint">'+cat()+'</div><div id="ipc" class="noprint">'+pcat()+'</div><div id="iser" class="noprint">'+sercat()+'</div>'+
   '<div class="cl" style="margin-top:12px"><div style="flex:1 1 300px"><label class="fld">توضیحات<textarea id="inn">'+esc(v.note||'')+'</textarea></label>'+(sl.f?'<div class="muted" style="font-size:13px;margin-top:8px;white-space:pre-line">'+esc(sl.f)+'</div>':'')+'</div><div style="flex:1 1 300px;display:flex;flex-direction:column;gap:6px"><div class="fr noprint"><label class="fld">تخفیف درصدی ٪<input id="idp" inputmode="numeric" value="'+esc(v.discp||0)+'"></label><label class="fld">تخفیف مبلغی<input id="idc" inputmode="numeric" value="'+esc(v.disc||0)+'"></label><label class="fld">ارسال<input id="ish" inputmode="numeric" value="'+esc(v.ship||0)+'"></label><label class="fld">مالیات ٪<input id="itx" inputmode="numeric" value="'+esc(v.tax||0)+'"></label></div><div id="itt">'+tt()+'</div></div></div>'+
   '<div style="margin-top:16px;border-top:1px dashed var(--line);padding-top:10px"><b>تسویه حساب</b><div id="ipy">'+pays()+'</div><div class="row noprint" style="margin-top:8px"><button class="btn ghost" style="color:var(--ink)" id="ipa">+ ثبت پرداخت</button><button class="btn ghost" style="color:var(--ink)" id="ipf">ثبت مانده به‌عنوان پرداخت امروز</button></div></div></div></div>',true);bindAll()}
   function upd(){$('#itt').innerHTML=tt();$('#ipy').innerHTML=pays();bindPays();$$('[data-lt]').forEach(function(c){var it=v.items[+c.dataset.lt];c.textContent=fmt(num(it.q)*num(it.u)*(1-num(it.off)/100))})}
@@ -1220,13 +1242,15 @@ function vInv(no){var l=invs(),ix=-1;l.forEach(function(v,i){if(v.no===no)ix=i})
   function bindCat(){var q=$('#cq');q.onchange=function(){AD.q=q.value;$('#icat').innerHTML=cat();bindCat()};$('#cps').onchange=function(e){AD.pid=+e.target.value||0;AD.sel=null;$('#icat').innerHTML=cat();bindCat()};
     $$('[data-co]').forEach(function(s){s.onchange=function(){var p=byId[AD.pid];AD.sel=pickVal(p,AD.sel,+s.dataset.co,s.value);$('#icat').innerHTML=cat();bindCat()}});
     var a=$('#cadd');if(a)a.onclick=function(){var p=byId[AD.pid],sel=AD.sel,pi=priceOf(p,sel);v.items.push({t:T(p),k:pcode(p,sel),d:p.op.length?descOf(p,sel):'',q:Math.max(1,num($('#cqty').value)),u:pi.bad?0:pi.f,off:0,pid:p.id,sel:sel.slice()});$('#irows').innerHTML=rows();bindRows();upd();toast('ردیف اضافه شد')}}
-  function bindPc(){$('#hq2').onchange=function(e){AD.hq=e.target.value;$('#ipc').innerHTML=pcat();bindPc()};
+  function bindPc(){var hq2=$('#hq2');hq2.onchange=function(e){AD.hq=e.target.value;$('#ipc').innerHTML=pcat();bindPc()};
+    hq2.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();AD.hq=hq2.value;$('#ipc').innerHTML=pcat();bindPc()}};
     $('#hps').onchange=function(e){var v2=e.target.value;if(!v2)return;
       if(v2.indexOf('j:')===0){var c=v2.slice(2),x=JCAT.filter(function(z){return z.c===c})[0];if(!x)return;$('#hn').value=x.c;$('#ht2').value=x.n+(x.d?' — '+x.d:'');$('#hb').value='';$('#hm').value='سایر';$('#ho').value=''}
       else{var p=byId[+v2.slice(2)];if(!p)return;$('#hn').value=p.pno;$('#ht2').value=p.t;$('#hb').value=p.brand;$('#hm').value=p.mt||'سایر';$('#ho').value=p.model||''}};
     $('#hadd').onclick=function(){var n=$('#hn').value.trim(),t=$('#ht2').value.trim();if(!n&&!t){toast('شماره فنی یا نام قطعه لازم است');return}v.items.push({t:t||n,k:n,d:'برند: '+($('#hb').value||'—')+'، دستگاه: '+$('#hm').value+' مدل '+($('#ho').value||'—')+'، سریال: '+($('#hs').value||'—')+'، جنس: '+($('#hq3').value||'—'),q:Math.max(1,num($('#hc').value)),u:num($('#hu').value),off:0});$('#irows').innerHTML=rows();bindRows();upd();toast('قطعه راهسازی اضافه شد')}}
   function sv2(){var all=invs();all[ix]=v;sv('hsd_inv',all)}
-  function bindAll(){bindRows();bindPays();bindCat();bindPc();window.__jcatReady=function(){var ic=$('#ipc');if(ic){ic.innerHTML=pcat();bindPc()}};$$('[data-kk]').forEach(function(b){b.onclick=function(){v.knd=b.dataset.kk;sv2();vInv(v.no)}});
+  function bindSer(){var e=$('#jsq2');if(e){e.oninput=function(){AD.jsq=e.value;$('#iser').innerHTML=sercat();bindSer()};e.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();AD.jsq=e.value;$('#iser').innerHTML=sercat();bindSer()}}}}
+  function bindAll(){bindRows();bindPays();bindCat();bindPc();bindSer();window.__jcatReady=function(){var ic=$('#ipc');if(ic){ic.innerHTML=pcat();bindPc()}var is=$('#iser');if(is){is.innerHTML=sercat();bindSer()}};$$('[data-kk]').forEach(function(b){b.onclick=function(){v.knd=b.dataset.kk;sv2();vInv(v.no)}});
     var csq=$('#csq'),csr=$('#csr'),cnI=$('#cn'),cnr=$('#cnr');
     function csMatches(qv){var q=norm(qv||''),cl=ls(PD,[]).map(function(c,i){return {src:'c',i:i,fn:(c.fn||'')+' '+(c.ln||''),m:c.m||'',ct:c.ct||'',ad:c.ad||'',nc:c.nc||'',co:c.co||''}}),dl=ls('hsd_debt',[]).map(function(d,i){return {src:'d',i:i,fn:d.n||'',m:d.m||'',ct:d.ct||'',ad:d.ad||'',nc:'',co:''}}),bl=CONTACTS.map(function(c,i){return {src:'b',i:i,fn:c.n||'',m:c.m||'',ct:'',ad:c.ad||'',nc:'',co:''}}),ol=ls(isSup?'hsd_cust':'hsd_sup',[]).map(function(c,i){return {src:isSup?'oc':'os',i:i,fn:(c.fn||'')+' '+(c.ln||''),m:c.m||'',ct:c.ct||'',ad:c.ad||'',nc:c.nc||'',co:c.co||''}});
      return cl.concat(dl).concat(bl).concat(ol).filter(function(x){return !q||norm(x.fn+' '+x.m+' '+x.nc+' '+x.co).indexOf(q)>=0}).slice(0,q?40:300)}
@@ -1339,7 +1363,7 @@ function mArt(k){var Y='#EBCB8A',B='#4A9BDD',G='#9AA8B5',D='#14293D',W=function(
   else if(k==='dump')b='<path d="M40 92L240 66l-8 74H40z" fill="'+G+'" stroke="#fff" stroke-width="2"/><path d="M244 100h64l24 34v28H244z" fill="'+Y+'"/><path d="M254 108h46l16 24h-62z" fill="#9CD3F5" opacity=".6"/><path d="M60 150L180 120" stroke="'+B+'" stroke-width="8" stroke-linecap="round"/>'+W(76,170,20)+W(130,170,20)+W(296,170,20);
   return '<svg viewBox="0 0 400 210" role="img" aria-label="تصویر شماتیک دستگاه" class="mart"><rect width="400" height="210" rx="16" fill="url(#mg)"/><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16314A"/><stop offset="1" stop-color="#0B1622"/></linearGradient></defs>'+g+b+'</svg>'}
 var PID={'20V':[44,49],'25V':[42,41],'35V':[45,50],'45V':[46,51]},PDB={'2520':[54,['25V','20V']],'3520':[58,['35V','20V']],'3525':[55,['35V','25V']],'4525':[59,['45V','25V']],'4535':[60,['45V','35V']],'4520':[0,['45V','20V']]};
-var CONTACTS=[];var contactsLoadState=0;function loadContacts(){if(contactsLoadState)return;contactsLoadState=1;jf("contacts.json").then(function(d){CONTACTS=d||[];contactsLoadState=2;mergeContactsOnce();if(A.tab)vAdmin()}).catch(function(){contactsLoadState=0})}
+var CONTACTS=[];var contactsLoadState=0;function loadContacts(){if(contactsLoadState)return;contactsLoadState=1;jf("contacts.json").then(function(d){CONTACTS=d||[];contactsLoadState=2;mergeContactsOnce();if(A.tab&&!inSingleInv())vAdmin()}).catch(function(){contactsLoadState=0})}
 function mergeContactsOnce(){if(ls('hsd_contacts_merged',false))return;var l=ls('hsd_cust',[]),have={};l.forEach(function(x){have[norm((x.m||'')+'|'+(x.fn||'')+' '+(x.ln||''))]=true});var added=0;
   CONTACTS.forEach(function(x){var nm=(x.n||'').trim().split(/\s+/),key=norm((x.m||'')+'|'+(x.n||''));if(have[key])return;l.push({fn:nm[0]||'',ln:nm.slice(1).join(' '),m:x.m||'',ad:x.ad||'',ct:'',nc:'',co:''});have[key]=true;added++});
   sv('hsd_cust',l);sv('hsd_contacts_merged',true);if(added&&A.tab==='cust')vAdmin()}
