@@ -412,7 +412,11 @@ var CFG={
     {id:'gateway',name:'پرداخت آنلاین (درگاه بانکی)',note:'در حال حاضر فعال نیست؛ به اتصال درگاه نیاز دارد.',off:true}]
 };
 var P=[],byId={},CKS=[],SPEC=null,CATS=[],SANAYE=[];
-var S={q:'',cat:'',brand:'',avail:'',ser:'',sort:'def',view:'grid',page:1,sel:{},gi:{}};
+var S={q:'',cat:'',brand:'',avail:'',ser:'',top:'',sub:'',sort:'def',view:'grid',page:1,sel:{},gi:{}};
+var TOPG=[{k:'vane',l:'پمپ پره‌ای',cats:['پمپ‌های پره‌ای','پمپ‌های دوبل']},{k:'cart',l:'کارتریج',cats:['کارتریج و قطعات یدکی']},{k:'piston',l:'پمپ پیستونی',cats:['پمپ‌های پیستونی']},{k:'fish',l:'پمپ صیادی',cats:['پمپ‌های صیادی و دریایی']},{k:'auto',l:'قطعات خودرویی',cats:['قطعات خودرویی']}];
+var SUBOPT={vane:[['','همه'],['20V','20V'],['25V','25V'],['35V','35V'],['45V','45V'],['DBL','دوبل']],cart:[['','همه'],['20V','20V'],['25V','25V'],['35V','35V'],['45V','45V']],piston:[['','همه'],['6','۶ پیستون'],['9','۹ پیستون'],['9x','۹ پیستون ۳۵۰ بار']],fish:[['','همه'],['20V','20V'],['25V','25V']],auto:[['','همه'],['steer','پمپ فرمان'],['box','جعبه فرمان'],['jack','جک گازی'],['sensor','سنسور باد لاستیک'],['vac','پمپ خلا']]};
+function subOf(k,p){if(k==='vane')return p.c==='پمپ‌های دوبل'?'DBL':(p.sr||'');if(k==='cart'||k==='fish')return p.sr||'';if(k==='piston')return /۳۵۰|350/.test(p.t)?'9x':/۹|9/.test(p.t)?'9':'6';if(k==='auto'){var t=p.t||'';if(t.indexOf('سنسور')>-1)return 'sensor';if(t.indexOf('جعبه فرمان')>-1)return 'box';if(t.indexOf('جک گازی')>-1)return 'jack';if(t.indexOf('خلا')>-1)return 'vac';return 'steer'}return ''}
+function effTopOf(){return S.top||(TOPG.filter(function(g){return g.cats.indexOf(S.cat)>-1})[0]||{}).k||''}
 function ls(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){console.error('ذخیره‌سازی ناموفق ('+k+'):',e);return false}}
 var cart=ls('hsd_cart',[]);
@@ -584,13 +588,15 @@ function vHome(){
 
 /* ===== کاتالوگ ===== */
 function filt(){var q=norm(S.q);var r=P.filter(function(p){
-    if(p.hid)return false;if(S.cat&&p.c!==S.cat)return false;if(S.brand&&(S.brand==='ihi'?String(p.b).indexOf('صنایع هیدرولیک ایران')!==0:p.b!==S.brand))return false;
+    if(p.hid)return false;var eff=effTopOf();if(eff){var effg=TOPG.filter(function(x){return x.k===eff})[0];if(effg&&effg.cats.indexOf(p.c)<0)return false;if(S.sub&&subOf(eff,p)!==S.sub)return false}
+    if(S.cat&&p.c!==S.cat)return false;if(S.brand&&(S.brand==='ihi'?String(p.b).indexOf('صنایع هیدرولیک ایران')!==0:p.b!==S.brand))return false;
     if(S.avail==='1'&&!p.a)return false;if(S.ser){if(S.ser==='DBL'){if(!(p.sr&&p.sr.length===4))return false}else if(S.ser==='FSH'){if(p.fm!=='fish')return false}else if(S.ser==='PST'){if(p.fm!=='piston')return false}else if(S.ser==='OTH'){if(p.sr||p.fm==='fish'||p.fm==='piston')return false}else if(p.sr!==S.ser||p.fm==='fish')return false}
     if(q){var h=norm(T(p)+' '+p.t+' '+p.k+' '+p.cn+' '+p.b+' '+(p.kw||'')+' '+(p.sr||''));return q.split(' ').every(function(w){return h.indexOf(w)>-1})}return true});
   if(S.sort==='pa')r.sort(function(a,b){return pinfo(a).f-pinfo(b).f});
   if(S.sort==='pd')r.sort(function(a,b){return pinfo(b).f-pinfo(a).f});
   if(S.sort==='off')r.sort(function(a,b){return pinfo(b).d-pinfo(a).d});return r}
 function vCatalog(){
+  if(!S.top&&S.cat){var _t=(TOPG.filter(function(g){return g.cats.indexOf(S.cat)>-1})[0]||{}).k;if(_t){S.top=_t;S.cat=''}}
   var brands=[],sers=[];P.forEach(function(p){if(p.b&&brands.indexOf(p.b)<0)brands.push(p.b);if(p.sp&&p.sp.s&&sers.indexOf(p.sp.s)<0)sers.push(p.sp.s)});sers.sort();
   var r=filt(),per=24,pages=Math.max(1,Math.ceil(r.length/per));if(S.page>pages)S.page=1;
   var sl=r.slice((S.page-1)*per,S.page*per);
@@ -602,7 +608,8 @@ function vCatalog(){
     (jcatLoadState===1?'<p class="muted">در حال جست‌وجو در آرشیو…</p>':jm.length?'<div class="tw"><table class="pf" style="min-width:420px"><thead><tr><th>کد</th><th>نام قطعه</th></tr></thead><tbody>'+jm.map(function(x){return '<tr><td class="lat">'+esc(x.c||'—')+'</td><td>'+esc(x.n||'—')+'</td></tr>'}).join('')+'</tbody></table></div>'+(JCAT.length&&jm.length===30?'<p class="muted" style="font-size:12px;margin-top:6px">فقط ۳۰ نتیجه اول نشان داده می‌شود.</p>':''):jcatLoadState===2?'<p class="muted">موردی در آرشیو پیدا نشد.</p>':'')+
     '<div class="row" style="margin-top:10px"><a class="btn" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('سلام، استعلام قیمت/موجودی برای: '+S.q)+'" target="_blank" rel="noopener" style="background:#25D366;color:#06210F">استعلام در واتساپ</a><a class="btn ghost" style="color:var(--ink)" href="tel:'+CFG.phone+'">تماس</a></div></div>'}
   setView('<div class="wrap" style="padding-top:28px"><h1 style="font-size:30px;margin-bottom:16px">کاتالوگ محصولات</h1>'+
-  '<div class="chips" role="group" aria-label="سری">'+[['','همه سری‌ها'],['20V','20V'],['25V','25V'],['35V','35V'],['45V','45V'],['DBL','دوبل'],['FSH','صیادی'],['PST','پیستونی'],['OTH','سایر']].map(function(x){return '<button class="chip lat" data-sr="'+x[0]+'" aria-pressed="'+(S.ser===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="chips" role="group" aria-label="گروه محصول"><button class="chip" data-cat="" aria-pressed="'+(!S.cat)+'">همه</button>'+CKS.map(function(c){return '<button class="chip" data-cat="'+esc(c.c)+'" aria-pressed="'+(S.cat===c.c)+'">'+esc(c.c)+' ('+fmt(c.n)+')</button>'}).join('')+'</div>'+
+  '<div class="chips" role="group" aria-label="گروه اصلی"><button class="chip" data-top="" aria-pressed="'+(!S.top)+'">همه</button>'+TOPG.map(function(g){var n=P.filter(function(p){return !p.hid&&g.cats.indexOf(p.c)>-1}).length;return '<button class="chip" data-top="'+g.k+'" aria-pressed="'+(S.top===g.k)+'">'+esc(g.l)+' ('+fmt(n)+')</button>'}).join('')+'</div>'+
+  (S.top&&SUBOPT[S.top]?'<div class="chips" role="group" aria-label="زیرگروه">'+SUBOPT[S.top].map(function(x){var grp=TOPG.filter(function(g){return g.k===S.top})[0],n=P.filter(function(p){return !p.hid&&grp.cats.indexOf(p.c)>-1&&(!x[0]||subOf(S.top,p)===x[0])}).length;return '<button class="chip" data-sub="'+x[0]+'" aria-pressed="'+(S.sub===x[0])+'">'+esc(x[1])+' ('+fmt(n)+')</button>'}).join('')+'</div>':'')+
   '<div class="card bar"><label>جست‌وجو (نام یا کد)<input id="fq" type="search" value="'+esc(S.q)+'" placeholder="مثلاً 35V یا شافت"></label>'+
   '<label>برند<select id="fb">'+opt('','همه',S.brand)+opt('ihi','صنایع هیدرولیک ایران (همه)',S.brand)+brands.map(function(c){return opt(c,c,S.brand)}).join('')+'</select></label>'+
   '<label>موجودی<select id="fa">'+opt('','همه',S.avail)+opt('1','فقط موجود',S.avail)+'</select></label>'+
@@ -614,6 +621,8 @@ function vCatalog(){
   var rr=function(){S.page=1;vCatalog()};
   $('#fq').addEventListener('input',function(e){S.q=e.target.value;S.page=1;var pos=e.target.selectionStart;vCatalog();var n=$('#fq');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}});
   $$('[data-sr]').forEach(function(b){b.onclick=function(){S.ser=b.dataset.sr;rr()}});$('#fb').onchange=function(e){S.brand=e.target.value;rr()};
+  $$('[data-top]').forEach(function(b){b.onclick=function(){S.top=b.dataset.top;S.sub='';S.cat='';S.ser='';rr()}});
+  $$('[data-sub]').forEach(function(b){b.onclick=function(){S.sub=b.dataset.sub;rr()}});
   $('#fa').onchange=function(e){S.avail=e.target.value;rr()};$('#fs').onchange=function(e){S.sort=e.target.value;rr()};
   $('#vg').onclick=function(){S.view='grid';vCatalog()};$('#vl').onclick=function(){S.view='list';vCatalog()};
   $$('[data-pg]').forEach(function(b){b.onclick=function(){S.page=+b.dataset.pg;vCatalog();window.scrollTo(0,0)}});
