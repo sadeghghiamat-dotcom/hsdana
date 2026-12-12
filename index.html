@@ -819,7 +819,7 @@ function calModal(){var n=tehranNow(),Y=n.j.y,M=n.j.m;var o=document.createEleme
 function tickClock(){var s=statusNow(),el=$('#clk');if(el){el.innerHTML='<span class="dot '+(s.open?'on':'off')+'"></span>'+JW[s.n.wd]+' '+jfa(s.n.j)+' · <bdi dir="ltr">'+s.clock+'</bdi> · '+s.txt}}
 
 /* ===== مدیریت: داده‌ها ===== */
-var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_chq_ov','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed','hsd_jamserialqty_fixed','hsd_jamdraft_fixed','hsd_jamcashdupe_fixed','hsd_jamselfparty_fixed'];
+var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_chq_ov','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed','hsd_jamserialqty_fixed','hsd_jamdraft_fixed','hsd_jamcashdupe_fixed','hsd_jamselfparty_fixed','hsd_audit_log'];
 var A={tab:'home',q:'',m:0,y:0,st:'',pq:'',pe:0,ay:0,ax:null};
 function applyOv(){var ov=ls('hsd_pov',{}),nw=ls('hsd_pnew',[]);nw.forEach(function(n){if(!P.some(function(p){return p.id===n.id}))P.push(n)});
   P.forEach(function(p){var o=ov[p.id];if(!o)return;if(o.t!=null&&o.t!==''){p.t=o.t;p.dn=o.t}if(o.p!=null)p.p=o.p;if(o.d!=null)p.d=o.d;if(o.a!=null)p.a=o.a;if(o.img)p.imgd=o.img;if(o.ds!=null)p.ds=o.ds;
@@ -845,8 +845,8 @@ function vAdmin(sub){document.title='مدیریت | هیدرولیک صنعت د
   var m=/^inv-(.+)$/.exec(sub||'');if(m)return vInv(m[1]);
   if(!A.tab)A.tab='home';
   if(A.tab==='home')return vAdminHome();
-  var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['chq','چک‌ها ('+fn(ls('hsd_chq',[]).length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
-  var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,chq:tChq,san:tSan,acc:tAcc,prod:tProd,parts:tParts,cal:tCal,set:tSet}[A.tab]();
+  var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['chq','چک‌ها ('+fn(ls('hsd_chq',[]).length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['rec','گزارش مغایرت و اصلاحات'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
+  var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,chq:tChq,san:tSan,acc:tAcc,prod:tProd,parts:tParts,rec:tRec,cal:tCal,set:tSet}[A.tab]();
   setView('<div class="wrap adm" style="padding-top:28px"><div class="row noprint" style="justify-content:space-between"><h1 style="font-size:30px;margin-bottom:12px">پنل مدیریت</h1><div class="row" style="gap:8px"><button class="btn ghost" style="color:var(--ink)" id="toh">صفحهٔ اصلی پنل</button><button class="btn ghost" style="color:var(--ink)" id="lo">خروج</button></div></div><div class="chips noprint">'+T2.map(function(t){return '<button class="chip" data-at="'+t[0]+'" aria-pressed="'+(A.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div style="margin-top:16px" id="abody">'+body.h+'</div></div>',true);
   $('#lo').onclick=function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()};
   $('#toh').onclick=function(){A.tab='home';vAdmin()};
@@ -866,7 +866,7 @@ function jamScreen(head,tiles,exitLabel,onExit,cls){
 function vAdminHome(){
   var tiles=[['sup-in','وارادت کالا','inv',{knd:'purchase'}],['inv-new','صدور اسناد','__fn__',vAdminDocs],['inv-rep','گزارش اسناد','__fn__',vAdminReports],
    ['prod-rep','گزارش کالا','__fn__',vAdminProdReports],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
-   ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','__fn__',vAdminInvCount],['cal-rep','دوره‌ها','cal',{}]];
+   ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','__fn__',vAdminInvCount],['cal-rep','دوره‌ها','cal',{}],['rec-rep','گزارش مغایرت و اصلاحات','rec',{}]];
   tiles[4]=['people-rep','گزارش اشخاص','__fn__',vAdminPeopleReports];
   jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
 function vAdminFactorExact(){
@@ -1042,9 +1042,10 @@ function jamCashBlock(){loadJCash();
   }}}
 var JINV=[],jinvLoadState=0;
 function loadJInv(){if(jinvLoadState)return;jinvLoadState=1;Promise.all(['jam_inv_new.json','jam_inv_old_1.json','jam_inv_old_2.json','jam_inv_old_3.json','jam_inv_old_4.json','jam_inv_old_5.json'].map(function(u){return jf(u).catch(function(){return []})})).then(function(parts){JINV=[].concat.apply([],parts);jinvLoadState=2;merge1405Once();fixJamPartyNamesOnce();fixJamSelfPartyOnce();fixJamSerialsOnce();fixJamSerialQtyOnce();fixJamDraftNoOnce();fixJamCashDoubleMatchOnce();if(A.tab==='inv'||A.tab==='acc'||A.tab==='san')vAdmin()}).catch(function(){jinvLoadState=0})}
+function auditLog(msg){var l=ls('hsd_audit_log',[]);l.unshift({t:Date.now(),msg:msg});if(l.length>300)l.length=300;sv('hsd_audit_log',l)}
 function merge1405Once(){if(ls('hsd_jinv1405_merged',false))return;
   var cands=JINV.filter(function(r){return (r.date||'').indexOf('1405/')===0});
-  if(cands.length){var il=invs(),used=usedJamCashDocs();cands.forEach(function(r){il.unshift(jamToInv(r,used))});if(!sv('hsd_inv',il))return}
+  if(cands.length){var il=invs(),used=usedJamCashDocs();cands.forEach(function(r){il.unshift(jamToInv(r,used))});if(!sv('hsd_inv',il))return;auditLog('وارد کردن خودکار '+cands.length+' سند ۱۴۰۵ از سابقهٔ جم به‌عنوان فاکتور سایت')}
   sv('hsd_jinv1405_merged',true);if(A.tab&&!inSingleInv())vAdmin()}
 function fixJamPartyNamesOnce(){if(ls('hsd_jamname_fixed',false))return;
   var il=invs(),ch=0,re=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
@@ -1052,7 +1053,7 @@ function fixJamPartyNamesOnce(){if(ls('hsd_jamname_fixed',false))return;
     if(!jamIsLbl(v.cust.n)&&v.cust.n)return;
     var m=re.exec(v.note);if(!m)return;var deb=m[1].trim(),cre=m[2].trim(),fixed=jamParty({deb:deb,cre:cre});
     if(fixed&&fixed!==v.cust.n){v.cust.n=fixed;ch++}});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamname_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamname_fixed',true);if(ch)auditLog('اصلاح نام طرف‌حساب نامشخص در '+ch+' فاکتور جم');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function fixJamSelfPartyOnce(){if(ls('hsd_jamselfparty_fixed',false))return;
   var il=invs(),ch=0,re=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
   il.forEach(function(v){if(!v.note||!isJamNote(v.note))return;
@@ -1060,7 +1061,7 @@ function fixJamSelfPartyOnce(){if(ls('hsd_jamselfparty_fixed',false))return;
     var m=re.exec(v.note);if(!m)return;var deb=m[1].trim(),cre=m[2].trim(),fixed=jamParty({deb:deb,cre:cre});
     if(fixed&&!jamIsSelf(fixed)&&fixed!==v.cust.n){v.cust.n=fixed;ch++}
     else if(!fixed&&v.cust.n){v.cust.n='';ch++}});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamselfparty_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamselfparty_fixed',true);if(ch)auditLog('اصلاح '+ch+' فاکتور که اشتباهاً به نام داخلی «موتورکت» ثبت شده بودند');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function fixJamSerialsOnce(){if(ls('hsd_jamserial_fixed',false))return;
   var il=invs(),ch=0,reNo=/سند #([^(]*?)\s*\(/,reBC=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
   il.forEach(function(v){if(!v.note||!isJamNote(v.note))return;
@@ -1069,7 +1070,7 @@ function fixJamSerialsOnce(){if(ls('hsd_jamserial_fixed',false))return;
     var cands=JINV.filter(function(r){return String(r.no)===fno&&r.date===v.date});
     if(!cands.length)return;var ser=jamSerials(cands[0].desc);if(!ser.length)return;
     jamAssignSerials(v.items,ser);ch++});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamserial_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamserial_fixed',true);if(ch)auditLog('استخراج سریال برای '+ch+' فاکتور جم');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function fixJamSerialQtyOnce(){if(ls('hsd_jamserialqty_fixed',false))return;
   var il=invs(),ch=0,reNo=/سند #([^(]*?)\s*\(/;
   il.forEach(function(v){if(!v.note||!isJamNote(v.note))return;
@@ -1080,7 +1081,7 @@ function fixJamSerialQtyOnce(){if(ls('hsd_jamserialqty_fixed',false))return;
     v.items.forEach(function(it){it.sn=[]});
     jamAssignSerials(v.items,ser);
     if(JSON.stringify(v.items.map(function(it){return it.sn||[]}))!==before)ch++});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamserialqty_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamserialqty_fixed',true);if(ch)auditLog('تصحیح تخصیص سریال بر اساس تعداد واقعی در '+ch+' فاکتور');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function isSanayeParty(r){return ((r.deb||'')+' '+(r.cre||'')).indexOf('شرکت صنايع هيدروليک ايران')>=0}
 function sanLiveExtra(){loadJCash();loadJInv();var all=SANAYE||[],last=all.length?all[all.length-1]:null,ld=last?dNum(jparse(last.date)):-1,extra=0,rows=[];
   function add(r,src){var dn=dNum(jparse(r.date));if(dn<=ld)return;var nm='شرکت صنايع هيدروليک ايران',amt=num(r.amt);if((r.deb||'').indexOf(nm)>=0){extra-=amt;rows.push({date:r.date,amt:amt,sgn:-1,src:src,desc:r.desc||'',doc:r.doc||r.no||''})}else if((r.cre||'').indexOf(nm)>=0){extra+=amt;rows.push({date:r.date,amt:amt,sgn:1,src:src,desc:r.desc||'',doc:r.doc||r.no||''})}}
@@ -1114,7 +1115,7 @@ function fixJamDraftNoOnce(){if(ls('hsd_jamdraft_fixed',false))return;
     var cands=JINV.filter(function(r){return String(r.no)===fno&&r.date===v.date});
     if(!cands.length)return;var dn=jamDraftNo(cands[0].desc);if(!dn)return;
     v.draft=dn;ch++});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamdraft_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamdraft_fixed',true);if(ch)auditLog('تکمیل شمارهٔ پیش‌نویس در '+ch+' فاکتور');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function fixJamCashDoubleMatchOnce(){if(ls('hsd_jamcashdupe_fixed',false))return;
   var il=invs(),byDoc={},reRef=/تطبیق خودکار با تسویهٔ جم، سند #(.+)/;
   il.forEach(function(v,ix){if(!v.note||!isJamNote(v.note))return;
@@ -1125,7 +1126,7 @@ function fixJamCashDoubleMatchOnce(){if(ls('hsd_jamcashdupe_fixed',false))return
     g.forEach(function(x){var v=il[x.ix];v.pays.splice(x.pi,1);if(!v.pays.length)v.st='صادر شده';
       if(v.note&&v.note.indexOf('— تسویهٔ منطبق پیدا و ثبت شد.')>=0)v.note=v.note.replace('— تسویهٔ منطبق پیدا و ثبت شد.','— ⚠ تطبیق خودکار با تسویهٔ جم نامطمئن بود (چند فاکتور هم‌مبلغ برای همین طرف‌حساب) و برداشته شد؛ لطفاً دستی بررسی و تسویهٔ واقعی را ثبت کنید.');
       ch++})});
-  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamcashdupe_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamcashdupe_fixed',true);if(ch)auditLog('⚠ برگرداندن '+ch+' پرداخت به وضعیت تسویه‌نشده (یک تسویهٔ جم به‌اشتباه روی چند فاکتور تطبیق خورده بود)');if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function serLenFor(it){var s=norm((it.t||'')+' '+(it.d||'')+' '+(it.b||'')+' '+(it.k||''));
   if(s.indexOf('کارتریج')>=0)return 6;
   if(s.indexOf('پیستونی')>=0||s.indexOf('پیستون')>=0)return 6;
@@ -1330,6 +1331,23 @@ function tProd(){var q=norm(A.pq||''),ov=pov(),list=P.filter(function(p){return 
 function tCal(){var h=ls('hsd_hol',[]);
   return {h:'<div class="note" style="margin-bottom:12px">تعطیلات ثابت شمسی از قبل ثبت است. تعطیلات قمری (تاسوعا، عاشورا، عید فطر و…) را اینجا اضافه کنید تا در تقویم و ساعت کاری سایت اعمال شود.</div><div class="card fs" style="padding:16px;max-width:520px"><div class="fr"><label class="fld">تاریخ (مثل 1405/09/18)<input id="hd" class="lat"></label><label class="fld">عنوان<input id="ht"></label></div><button class="btn" id="hadd">افزودن تعطیلی</button></div><div style="margin-top:12px">'+(h.length?h.map(function(x,i){return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+jfa(x)+'</b> '+esc(x.t||'')+' <button class="chip" data-hx="'+i+'">حذف</button></div>'}).join(''):'<span class="muted">تعطیلی اضافه‌ای ثبت نشده است.</span>')+'</div>'+calGrid(tehranNow().j.y,tehranNow().j.m,tehranNow().j),
    b:function(){$('#hadd').onclick=function(){var d=jparse($('#hd').value);if(!d){toast('تاریخ معتبر نیست');return}var l=ls('hsd_hol',[]);d.t=$('#ht').value.trim()||'تعطیل';l.push(d);sv('hsd_hol',l);vAdmin()};$$('[data-hx]').forEach(function(b){b.onclick=function(){var l=ls('hsd_hol',[]);l.splice(+b.dataset.hx,1);sv('hsd_hol',l);vAdmin()}})}}}
+/* ===== گزارش مغایرت و اصلاحات ===== */
+function tRec(){loadJInv();loadJCash();
+  var inv=invs(),log=ls('hsd_audit_log',[]);
+  var years={};
+  JINV.forEach(function(r){var d=jparse(r.date);if(!d)return;var y=d.y;years[y]=years[y]||{jam:0,site:0};years[y].jam++});
+  inv.forEach(function(v){if(!isJamNote(v.note))return;var d=dOf(v);if(!d)return;var y=d.y;years[y]=years[y]||{jam:0,site:0};years[y].site++});
+  var ys=Object.keys(years).map(Number).sort(function(a,b){return b-a});
+  var warn=inv.filter(function(v){return v.note&&v.note.indexOf('⚠')>=0});
+  var se=sanLiveExtra();
+  var h='<div class="note" style="margin-bottom:12px">این گزارش برای تشخیص مغایرت بین سوابق قدیمی جم و فاکتورهای واقعاً ثبت‌شده در سایت است. چون اطلاعات سایت فقط روی همین مرورگر ذخیره می‌شود (نه یک پایگاه دادهٔ مرکزی)، این گزارش فقط می‌تواند همان چیزی را بسنجد که همین‌جا ذخیره شده — نه یک ممیزی کامل حسابداری با Audit Log تراکنشی مثل یک نرم‌افزار حسابداری واقعی. برای هر فاکتور تبدیل‌شده از جم، سند اصلی و اصلاحات آن قابل ردیابی است.</div>'+
+   '<div class="kf" style="margin-bottom:10px"><div><b style="color:'+(warn.length?'#B3412B':'#1E7A4A')+'">'+fn(warn.length)+'</b><span>فاکتور نیازمند بررسی دستی (تسویهٔ نامطمئن)</span></div><div><b style="color:'+(se.rows.length?'#B3412B':'#1E7A4A')+'">'+fmt(se.live)+' ریال</b><span>مانده صنایع هیدرولیک ایران (به‌روز، تأییدشده)</span></div></div>'+
+   (warn.length?'<div class="card fs" style="padding:14px;margin-bottom:14px"><h2 style="font-size:16px;color:#B3412B">فاکتورهای نیازمند بررسی دستی</h2>'+warn.map(function(v){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>'+esc(KL(v.knd))+' '+esc(v.no)+' — '+esc(v.cust.n||'—')+' — '+esc(v.date)+'</span><a class="chip" href="#admin-inv-'+esc(v.no)+'">بررسی</a></div>'}).join('')+'</div>':'')+
+   '<h2 style="font-size:17px;margin-bottom:8px">پوشش تبدیل اسناد جم به فاکتور سایت (به سال)</h2>'+
+   '<div class="tw" style="margin-bottom:16px"><table class="pf" style="min-width:420px"><thead><tr><th>سال</th><th>تعداد سند در سابقهٔ جم</th><th>تعداد تبدیل‌شده به فاکتور سایت</th></tr></thead><tbody>'+ys.map(function(y){return '<tr><td>'+fn(y)+'</td><td>'+fn(years[y].jam)+'</td><td>'+fn(years[y].site)+'</td></tr>'}).join('')+'</tbody></table></div>'+
+   '<h2 style="font-size:17px;margin-bottom:8px">تاریخچهٔ اصلاحات خودکار (Audit Log)</h2>'+
+   (log.length?'<div class="tw"><table class="pf" style="min-width:420px"><thead><tr><th>زمان</th><th>اصلاح</th></tr></thead><tbody>'+log.map(function(x){return '<tr><td class="lat" style="white-space:nowrap">'+esc(new Date(x.t).toLocaleString('fa-IR'))+'</td><td>'+esc(x.msg)+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="card empty"><p>هنوز اصلاح خودکاری ثبت نشده است.</p></div>');
+  return {h:h,b:function(){}}}
 /* ===== چک‌ها (دریافتی/پرداختی) ===== */
 var JCHQ=[],jchqLoadState=0;
 function loadJChq(){if(jchqLoadState)return;jchqLoadState=1;jf('jam_cheques.json').then(function(d){JCHQ=d||[];jchqLoadState=2;if(A.tab==='chq')vAdmin()}).catch(function(){jchqLoadState=0})}
