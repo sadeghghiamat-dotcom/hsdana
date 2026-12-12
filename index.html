@@ -789,7 +789,7 @@ function calModal(){var n=tehranNow(),Y=n.j.y,M=n.j.m;var o=document.createEleme
 function tickClock(){var s=statusNow(),el=$('#clk');if(el){el.innerHTML='<span class="dot '+(s.open?'on':'off')+'"></span>'+JW[s.n.wd]+' '+jfa(s.n.j)+' · <bdi dir="ltr">'+s.clock+'</bdi> · '+s.txt}}
 
 /* ===== مدیریت: داده‌ها ===== */
-var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed'];
+var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed'];
 var A={tab:'dash',q:'',m:0,y:0,st:'',pq:'',pe:0,ay:0,ax:null};
 function applyOv(){var ov=ls('hsd_pov',{}),nw=ls('hsd_pnew',[]);nw.forEach(function(n){if(!P.some(function(p){return p.id===n.id}))P.push(n)});
   P.forEach(function(p){var o=ov[p.id];if(!o)return;if(o.t!=null&&o.t!==''){p.t=o.t;p.dn=o.t}if(o.p!=null)p.p=o.p;if(o.d!=null)p.d=o.d;if(o.a!=null)p.a=o.a;if(o.img)p.imgd=o.img;if(o.ds!=null)p.ds=o.ds;
@@ -811,10 +811,10 @@ function vAdmin(sub){document.title='مدیریت | هیدرولیک صنعت د
   if(a.pin!==FIXED_ADM_HASH){a.pin=FIXED_ADM_HASH;admSave(a)}
   if(!okSess()){setView('<div class="wrap sec" style="max-width:520px"><div class="card fs" style="padding:24px"><h1 style="font-size:24px">ورود مدیریت</h1><label class="fld">رمز<input id="p1" type="password" autocomplete="current-password"></label><div class="err" id="pe" role="alert"></div><button class="btn" id="pgo">ورود</button></div></div>');
     var go=function(){hashPin($('#p1').value).then(function(h){if(h===a.pin){setSess();vAdmin(sub)}else $('#pe').textContent='رمز درست نیست.'})};$('#pgo').onclick=go;$('#p1').onkeydown=function(e){if(e.key==='Enter')go()};return}
-  loadContacts();loadJCat();loadJInv();loadJCash();
+  loadContacts();loadJCat();loadJInv();loadJCash();loadJChq();
   var m=/^inv-(.+)$/.exec(sub||'');if(m)return vInv(m[1]);
-  var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['con','دفترچه تلفن ('+fn(CONTACTS.length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
-  var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,con:tCon,san:tSan,acc:tAcc,prod:tProd,parts:tParts,cal:tCal,set:tSet}[A.tab]();
+  var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['chq','چک‌ها ('+fn(ls('hsd_chq',[]).length)+')'],['con','دفترچه تلفن ('+fn(CONTACTS.length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
+  var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,chq:tChq,con:tCon,san:tSan,acc:tAcc,prod:tProd,parts:tParts,cal:tCal,set:tSet}[A.tab]();
   setView('<div class="wrap adm" style="padding-top:28px"><div class="row noprint" style="justify-content:space-between"><h1 style="font-size:30px;margin-bottom:12px">پنل مدیریت</h1><button class="btn ghost" style="color:var(--ink)" id="lo">خروج</button></div><div class="chips noprint">'+T2.map(function(t){return '<button class="chip" data-at="'+t[0]+'" aria-pressed="'+(A.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div style="margin-top:16px" id="abody">'+body.h+'</div></div>',true);
   $('#lo').onclick=function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()};
   $$('[data-at]').forEach(function(b){b.onclick=function(){A.tab=b.dataset.at;vAdmin()}});
@@ -1186,6 +1186,45 @@ function tProd(){var q=norm(A.pq||''),ov=pov(),list=P.filter(function(p){return 
 function tCal(){var h=ls('hsd_hol',[]);
   return {h:'<div class="note" style="margin-bottom:12px">تعطیلات ثابت شمسی از قبل ثبت است. تعطیلات قمری (تاسوعا، عاشورا، عید فطر و…) را اینجا اضافه کنید تا در تقویم و ساعت کاری سایت اعمال شود.</div><div class="card fs" style="padding:16px;max-width:520px"><div class="fr"><label class="fld">تاریخ (مثل 1405/09/18)<input id="hd" class="lat"></label><label class="fld">عنوان<input id="ht"></label></div><button class="btn" id="hadd">افزودن تعطیلی</button></div><div style="margin-top:12px">'+(h.length?h.map(function(x,i){return '<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+jfa(x)+'</b> '+esc(x.t||'')+' <button class="chip" data-hx="'+i+'">حذف</button></div>'}).join(''):'<span class="muted">تعطیلی اضافه‌ای ثبت نشده است.</span>')+'</div>'+calGrid(tehranNow().j.y,tehranNow().j.m,tehranNow().j),
    b:function(){$('#hadd').onclick=function(){var d=jparse($('#hd').value);if(!d){toast('تاریخ معتبر نیست');return}var l=ls('hsd_hol',[]);d.t=$('#ht').value.trim()||'تعطیل';l.push(d);sv('hsd_hol',l);vAdmin()};$$('[data-hx]').forEach(function(b){b.onclick=function(){var l=ls('hsd_hol',[]);l.splice(+b.dataset.hx,1);sv('hsd_hol',l);vAdmin()}})}}}
+/* ===== چک‌ها (دریافتی/پرداختی) ===== */
+var JCHQ=[],jchqLoadState=0;
+function loadJChq(){if(jchqLoadState)return;jchqLoadState=1;jf('jam_cheques.json').then(function(d){JCHQ=d||[];jchqLoadState=2;importJChqOnce();if(A.tab==='chq')vAdmin()}).catch(function(){jchqLoadState=0})}
+function importJChqOnce(){
+  if(ls('hsd_jchq_done',false))return;
+  var cl=ls('hsd_chq',[]);var have={};cl.forEach(function(c){have[(c.s||'')+'|'+(c.b||'')+'|'+Math.round(c.m||0)+'|'+(c.du||'')]=true});
+  var added=0,today=jdate();
+  JCHQ.forEach(function(x){
+    var key=(x.s||'')+'|'+(x.b||'')+'|'+Math.round(x.m||0)+'|'+(x.du||'');
+    if(have[key])return;have[key]=true;
+    cl.push({s:x.s||'',b:x.b||'',br:x.br||'',a:x.a||'',m:num(x.m),du:x.du||x.da||today,da:x.da||'',p:x.p||'',di:x.di==='r'?'r':'i',n:x.n||'',st:(x.du&&x.du<today)?'passed':'inhand'});
+    added++;
+  });
+  if(added)sv('hsd_chq',cl);
+  sv('hsd_jchq_done',true);
+  if(added&&A.tab==='chq'){toast(fn(added)+' چک از سابقهٔ جم وارد شد');vAdmin()}
+}
+function tChq(){loadJChq();
+  var l=ls('hsd_chq',[]),q=norm(A.cq||''),today=jdate();
+  l.forEach(function(c){c.st=c.st||((c.du&&c.du<today&&c.st!=='passed'&&c.st!=='bounced')?'passed':'inhand')});
+  var list=l.map(function(c,i){return {c:c,i:i}}).filter(function(x){return !q||norm(x.c.p+' '+x.c.s+' '+x.c.b).indexOf(q)>=0});
+  list.sort(function(a,b){return (a.c.du||'')<(b.c.du||'')?-1:1});
+  var upcoming=l.filter(function(c){return c.st==='inhand'&&c.du&&c.du>=today&&c.du<=jAddDays(today,7)});
+  var STL={inhand:'در جریان',passed:'سررسید گذشته',bounced:'برگشتی',cashed:'پاس‌شده'};
+  var h='<div class="card fs" style="padding:16px;margin-bottom:14px"><h2 style="font-size:18px">چک‌های دریافتی و پرداختی</h2>'+
+    (upcoming.length?'<div class="note" style="border-color:#C9A227;background:#FFF7DC">'+fn(upcoming.length)+' چک ظرف ۷ روز آینده سررسید می‌شود.</div>':'')+
+    '<div class="row" style="margin-top:8px"><input id="cq" placeholder="جست‌وجوی نام طرف‌حساب، شماره چک یا بانک" value="'+esc(A.cq||'')+'" style="flex:1 1 220px"><button class="btn ghost" style="color:var(--ink)" id="cadd">+ ثبت چک جدید</button></div></div>'+
+    (list.length?'<div class="tw"><table class="pf" style="min-width:860px"><thead><tr><th>جهت</th><th>طرف‌حساب</th><th>بانک/شعبه</th><th>شماره چک</th><th>مبلغ</th><th>سررسید</th><th>وضعیت</th><th></th></tr></thead><tbody>'+
+    list.map(function(x){var c=x.c;var stSel='<select id="cst'+x.i+'">'+Object.keys(STL).map(function(k){return '<option value="'+k+'"'+(c.st===k?' selected':'')+'>'+STL[k]+'</option>'}).join('')+'</select>';
+      return '<tr><td>'+(c.di==='r'?'دریافتی':'پرداختی')+'</td><td>'+esc(c.p||'—')+'</td><td>'+esc(c.b||'')+(c.br?' / '+esc(c.br):'')+'</td><td class="lat">'+esc(c.s||'—')+'</td><td class="lat">'+fmt(c.m)+'</td><td class="lat" style="color:'+(c.st==='passed'?'#B3412B':'#1a1a1a')+'">'+esc(jfa(jparse(c.du))||c.du)+'</td><td>'+stSel+'</td><td><button class="chip" data-cdel="'+x.i+'">حذف</button></td></tr>'}).join('')+
+    '</tbody></table></div>':'<div class="card empty"><p>چکی ثبت نشده است.</p></div>');
+  return {h:h,b:function(){
+    $('#cq').onchange=function(e){A.cq=e.target.value;vAdmin()};
+    $('#cadd').onclick=function(){var l2=ls('hsd_chq',[]);l2.unshift({s:'',b:'',br:'',a:'',m:0,du:today,da:today,p:'',di:'r',n:'',st:'inhand'});sv('hsd_chq',l2);vAdmin()};
+    $$('[data-cdel]').forEach(function(b){b.onclick=function(){if(!confirm('این چک حذف شود؟'))return;var l2=ls('hsd_chq',[]);l2.splice(+b.dataset.cdel,1);sv('hsd_chq',l2);vAdmin()}});
+    $$('select[id^=cst]').forEach(function(s){s.onchange=function(){var i=+s.id.replace('cst','');var l2=ls('hsd_chq',[]);l2[i].st=s.value;sv('hsd_chq',l2)}});
+  }};
+}
+function jAddDays(ds,n){var d=jparse(ds);if(!d)return ds;var g=j2d(d.y,d.m,d.d)+n;var nd=d2j(g);return jstr(nd)}
 /* ===== تنظیمات و پشتیبان ===== */
 function tSet(){var a=adm(),sl=a.seller||{},ac=accts(),open=a.open||{};
   return {h:'<div class="cl"><div class="card fs" style="flex:1 1 340px;padding:20px"><h2>مشخصات فروشنده روی فاکتور</h2><label class="fld">نام<input id="sn" value="'+esc(sl.n||'هیدرولیک صنعت دانا')+'"></label><label class="fld">تلفن<input id="sp" value="'+esc(sl.p||'09122259083')+'"></label><label class="fld">آدرس<input id="sa" value="'+esc(sl.a||'')+'"></label><label class="fld">ایمیل<input id="se" value="'+esc(sl.e||'')+'"></label><label class="fld">متن پایین فاکتور<textarea id="sf">'+esc(sl.f||'')+'</textarea></label><label class="fld">لوگوی فاکتور (اختیاری)<input id="slg" type="file" accept="image/*"></label>'+(sl.logo?'<img src="'+esc(sl.logo)+'" alt="" style="height:50px"> <button class="chip" id="slr">حذف لوگو</button>':'')+'<div><button class="btn" id="ssv">ذخیره</button></div></div>'+
@@ -1428,6 +1467,17 @@ Promise.all([jf('products.json'),jf('specs.json'),jf('parts.json').catch(functio
 }).catch(function(){$('#view').innerHTML='<div class="wrap" style="padding:40px 20px"><div class="note">بارگذاری کاتالوگ انجام نشد. صفحه را دوباره باز کنید.</div></div>'});
 window.hsdExportAll=function(){var o={v:2};BK.forEach(function(k){o[k]=ls(k,null)});return o};
 window.hsdImportAll=function(txt){var d;try{d=JSON.parse(txt)}catch(e){return false}if(!d||typeof d!=='object')return false;BK.forEach(function(k){if(d[k]!=null)sv(k,d[k])});return true};
+/* ---------- میانبرهای کیبوردی به سبک جم — فقط داخل پنل مدیریت فعال است، روی فروشگاه عمومی اثر ندارد ----------
+   F3: ذخیرهٔ فوری فاکتور باز / Esc: مثل Tab ولی معکوس / Ctrl+Home: پرش به تخفیف / F1..F5: رزرو */
+function admFocusables(){var root=document.getElementById('view')||document;
+  return Array.prototype.slice.call(root.querySelectorAll('input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),button:not([disabled])')).filter(function(el){return el.offsetParent!==null})}
+document.addEventListener('keydown',function(e){
+  if(location.hash.indexOf('admin')!==0)return; // خارج از پنل مدیریت، رفتار عادی سایت دست‌نخورده می‌ماند
+  if(e.key==='F3'){e.preventDefault();var sv3=document.getElementById('isv');if(sv3)sv3.click();return}
+  if(/^F[1-5]$/.test(e.key)){e.preventDefault();return}
+  if(e.key==='Home'&&e.ctrlKey){var d=document.getElementById('idc');if(d){e.preventDefault();d.focus();d.select&&d.select()}return}
+  if(e.key==='Escape'){var els=admFocusables();if(!els.length)return;var cur=els.indexOf(document.activeElement);e.preventDefault();var prev=cur>0?els[cur-1]:els[els.length-1];prev.focus();if(prev.select)try{prev.select()}catch(x){}}
+},true);
 })();
 
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}
