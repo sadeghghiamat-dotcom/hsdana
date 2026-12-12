@@ -843,7 +843,7 @@ function jamScreen(head,tiles,exitLabel,onExit){
   $('#jhfull').onclick=function(){A.tab='dash';vAdmin()}}
 function vAdminHome(){
   var tiles=[['sup-in','وارادت کالا','inv',{knd:'purchase'}],['inv-new','صدور اسناد','__fn__',vAdminDocs],['inv-rep','گزارش اسناد','__fn__',vAdminReports],
-   ['prod-rep','گزارش کالا','prod',{}],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
+   ['prod-rep','گزارش کالا','__fn__',vAdminProdReports],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
    ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','parts',{}],['cal-rep','دوره‌ها','cal',{}]];
   jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
 function vAdminDocs(){
@@ -852,6 +852,9 @@ function vAdminDocs(){
 function vAdminReports(){
   var tiles=[['r-day','گزارش روزانه','dash',{}],['r-chq','گزارش چک','chq',{}],['r-fin','گزارش مالی','acc',{}],['r-inv','گزارش فاکتور','inv',{knd:null}],['r-mix','گزارش ترکیبی','inv',{knd:null}]];
   jamScreen('گزارش اسناد',tiles,'برگشت',vAdminHome)}
+function vAdminProdReports(){
+  var tiles=[['p-card','گزارش کاردکس','prod',{}],['p-stock','گزارش موجودی','prod',{}],['p-kind','گزارش نوع جنس','prod',{}],['p-store','گزارش انبار','prod',{}],['p-profit','گزارش سود کالا','prod',{}],['p-loc','گزارش محل کالا','prod',{}]];
+  jamScreen('گزارش کالا',tiles,'برگشت',vAdminHome)}
 function kpi(l,v,c){return '<div class="card" style="padding:14px;flex:1 1 150px"><div class="muted" style="font-size:13px">'+l+'</div><div style="font-size:22px;font-weight:800;'+(c?'color:'+c:'')+'">'+v+'</div></div>'}
 function yrOf(v){var d=dOf(v);return d?d.y:0}
 /* ===== داشبورد ===== */
