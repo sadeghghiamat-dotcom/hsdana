@@ -1629,7 +1629,7 @@ document.addEventListener('click',function(e){
 $('#hsearch').addEventListener('submit',function(e){e.preventDefault();S.q=$('#hq').value;S.cat='';S.ser='';S.page=1;if(location.hash==='#catalog')vCatalog();else location.hash='catalog'});
 window.addEventListener('hashchange',route);badge();
 window.addEventListener('scroll',function(){var d=document.documentElement,m=d.scrollHeight-d.clientHeight;$('#pgbar').style.transform='scaleX('+(m>0?Math.min(1,d.scrollTop/m):0)+')'},{passive:true});
-function jf(u){return fetch(u).then(function(r){return r.json()})}
+function jf(u){var el=document.getElementById('data-'+u);if(el){try{return Promise.resolve(JSON.parse(el.textContent))}catch(e){return Promise.reject(e)}}return fetch(u).then(function(r){return r.json()})}
 setInterval(function(){tickClock();var c=$('#clk2');if(c){var st=statusNow();c.innerHTML='<span class="dot '+(st.open?'on':'off')+'"></span>'+st.txt}},1000);tickClock();
 Promise.all([jf('products.json'),jf('specs.json'),jf('parts.json').catch(function(){return []})]).then(function(a){P=a[0];SPEC=a[1];applyOv();P.forEach(function(p){byId[p.id]=p});buildParts(a[2]);P.forEach(function(p){if(!p.ik&&p.ck==='auto')p.ik='cat05';byId[p.id]=p});
   var order=['vane','double','cart','marine','piston','auto'];
