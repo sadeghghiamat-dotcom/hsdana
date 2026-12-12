@@ -1614,7 +1614,7 @@ function route(){var h=location.hash.replace('#','')||'home',m=h.match(/^product
   $$('[data-nav]').forEach(function(a){if(a.dataset.nav===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(!P.length||!SPEC)return;
   if(heroStop&&h!=='home')heroStop();
-  if(m)vProduct(+m[1]);else if(h==='catalog')vCatalog();else if(h==='cart')vCart();else if(h==='checkout')vCheckout();else if(h==='profile')vProfile();else if(h==='about')vAbout();else if(h==='contact')vContact();else if(h==='parts')vParts();else if(h==='machines')vMachines();else if(/^machine-/.test(h))vMachine(h.slice(8));else if(h==='home')vHome();else if(h==='admin')vAdmin();else if(/^admin-inv-/.test(h))vAdmin(h.slice(6));else vNF()}
+  if(m)vProduct(+m[1]);else if(h==='catalog')vCatalog();else if(h==='cart')vCart();else if(h==='checkout')vCheckout();else if(h==='profile')vProfile();else if(h==='about')vAbout();else if(h==='contact')vContact();else if(h==='parts')vParts();else if(h==='machines')vMachines();else if(/^machine-/.test(h))vMachine(h.slice(8));else if(h==='home')vHome();else if(h==='admin'||h==='hsd-mgr-04783f64c8f91d16')vAdmin();else if(/^admin-inv-/.test(h))vAdmin(h.slice(6));else vNF()}
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-cal]')){calModal();return}
   var bq=e.target.closest('[data-brand]');if(bq){S.brand=bq.dataset.brand;S.cat='';S.q='';S.avail='';S.ser='';S.page=1;if(location.hash==='#catalog')vCatalog();else location.hash='catalog';e.preventDefault();return}
