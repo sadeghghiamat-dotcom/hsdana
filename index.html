@@ -115,6 +115,7 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .jamhead{background:linear-gradient(#f0b35e,#d98c3f);color:#3a2a10;text-align:center;font-size:19px;font-weight:700;padding:14px 10px;border-bottom:1px solid #b06a1e}
 .jamgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
 .jamtile{background:linear-gradient(#f3ffd6,#c9de8c);border:1px solid #9fae6e;border-radius:4px;padding:22px 8px;font-size:16px;font-weight:700;color:#2c3410;cursor:pointer;text-align:center;transition:filter .15s}
+.jamtile-y{background:linear-gradient(#fffde0,#e8df5a);border:1px solid #b8ae3a}
 .jamtile:hover{filter:brightness(1.06)}
 .jamtile:active{filter:brightness(.95)}
 .jamexit{grid-column:1/-1;background:linear-gradient(#f3ffd6,#c9de8c);border:1px solid #9fae6e;border-radius:4px;padding:16px 8px;font-size:17px;font-weight:800;color:#B3412B;cursor:pointer;text-align:center}
@@ -831,9 +832,9 @@ function vAdmin(sub){document.title='مدیریت | هیدرولیک صنعت د
   $$('[data-at]').forEach(function(b){b.onclick=function(){A.tab=b.dataset.at;vAdmin()}});
   if(body.b)body.b()}
 /* ===== صفحهٔ اصلی پنل (طرح کلاسیک) ===== */
-function jamScreen(head,tiles,exitLabel,onExit){
+function jamScreen(head,tiles,exitLabel,onExit,cls){
   setView('<div class="wrap adm" style="padding-top:28px"><div class="jamwin"><div class="jamhead">'+esc(head)+'</div>'+
-   '<div class="jamgrid">'+tiles.map(function(t){return '<button class="jamtile" data-jh="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+
+   '<div class="jamgrid">'+tiles.map(function(t){return '<button class="jamtile'+(cls?' '+cls:'')+'" data-jh="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+
    '<button class="jamexit" id="jhexit">'+esc(exitLabel||'خروج')+'</button></div>'+
    '<div class="jamfoot">فروشگاه هیدرولیک صنعت دانا</div></div>'+
    '<div class="row noprint" style="justify-content:center;margin-top:14px"><button class="btn ghost" style="color:var(--ink)" id="jhfull">نمایش منوی کامل (همهٔ بخش‌ها)</button></div></div>',true);
@@ -844,7 +845,7 @@ function jamScreen(head,tiles,exitLabel,onExit){
 function vAdminHome(){
   var tiles=[['sup-in','وارادت کالا','inv',{knd:'purchase'}],['inv-new','صدور اسناد','__fn__',vAdminDocs],['inv-rep','گزارش اسناد','__fn__',vAdminReports],
    ['prod-rep','گزارش کالا','__fn__',vAdminProdReports],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
-   ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','parts',{}],['cal-rep','دوره‌ها','cal',{}]];
+   ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','__fn__',vAdminInvCount],['cal-rep','دوره‌ها','cal',{}]];
   tiles[4]=['people-rep','گزارش اشخاص','__fn__',vAdminPeopleReports];
   jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
 function vAdminDocs(){
@@ -856,6 +857,9 @@ function vAdminReports(){
 function vAdminProdReports(){
   var tiles=[['p-card','گزارش کاردکس','prod',{}],['p-stock','گزارش موجودی','prod',{}],['p-kind','گزارش نوع جنس','prod',{}],['p-store','گزارش انبار','prod',{}],['p-profit','گزارش سود کالا','prod',{}],['p-loc','گزارش محل کالا','prod',{}]];
   jamScreen('گزارش کالا',tiles,'برگشت',vAdminHome)}
+function vAdminInvCount(){
+  var tiles=[['ic-adj','اضافات و کسورات','prod',{}],['ic-sub','کسورات کالا','prod',{}],['ic-add','اضافات کالا','prod',{}],['ic-count','شمارش عینی','prod',{}]];
+  jamScreen('انبارگردانی',tiles,'برگشت',vAdminHome,'jamtile-y')}
 function vAdminPeopleReports(){
   var tiles=[['pp-debt','بدهکاران','debt',{}],['pp-cred','بستانکاران','cred',{}],['pp-bill','صورتحساب','cust',{}],['pp-pgood','کالا شخص','cust',{}],
    ['pp-debt0','بدهکاران بدون عملیات','debt',{}],['pp-debt1','بدهکاران با عملیات','debt',{}],['pp-cred0','بستانکاران بدون عملیات','cred',{}],['pp-cred1','بستانکاران با عملیات','cred',{}]];
