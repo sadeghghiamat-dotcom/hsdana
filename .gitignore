@@ -1,9 +1,10 @@
 # Sensitive Jam accounting archive — admin-only, never served publicly.
 # Kept on disk locally for the admin panel and for build_local.py's offline build.
+# (jam_catalog.json is the exception: pure technical part catalog, no customer/financial
+# data, so it's tracked and published — see commit that published it.)
 contacts.json
 debtors.json
 jam_cash.json
-jam_catalog.json
 jam_cheques.json
 jam_inv_new.json
 jam_inv_old_1.json
