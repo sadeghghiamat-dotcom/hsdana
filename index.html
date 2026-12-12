@@ -111,6 +111,14 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .inv td input{min-width:70px}
 @media print{body{background:#fff!important;padding:0!important}.top,.foot,.sbar,.fab,.ann,.noprint,.pgbar,.toast{display:none!important}.pskip{display:none!important}.inv{border:0!important;padding:0!important}.inv input,.inv select,.inv textarea{border:0!important;padding:0!important;background:transparent!important}.tw{border:0!important;overflow:visible!important}table.pf th{background:#eee!important;color:#000!important}.wrap{max-width:none!important}}
 @media (prefers-reduced-motion:reduce){.sp-cw,.sp-ccw,.fab:after,.anat-h,#anat .pulse{animation:none!important}#anat .pt{transition:none!important;transform:none!important;opacity:1!important}}
+.jamwin{max-width:720px;margin:0 auto;border:1px solid #9a8a6a;border-radius:4px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#dfe3ea}
+.jamhead{background:linear-gradient(#f0b35e,#d98c3f);color:#3a2a10;text-align:center;font-size:19px;font-weight:700;padding:14px 10px;border-bottom:1px solid #b06a1e}
+.jamgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.jamtile{background:linear-gradient(#f3ffd6,#c9de8c);border:1px solid #9fae6e;border-radius:4px;padding:22px 8px;font-size:16px;font-weight:700;color:#2c3410;cursor:pointer;text-align:center;transition:filter .15s}
+.jamtile:hover{filter:brightness(1.06)}
+.jamtile:active{filter:brightness(.95)}
+.jamexit{grid-column:1/-1;background:linear-gradient(#f3ffd6,#c9de8c);border:1px solid #9fae6e;border-radius:4px;padding:16px 8px;font-size:17px;font-weight:800;color:#B3412B;cursor:pointer;text-align:center}
+.jamfoot{background:linear-gradient(#f0b35e,#d98c3f);color:#3a2a10;text-align:center;font-size:18px;font-weight:700;padding:12px 10px;border-top:1px solid #b06a1e}
 </style>
 <style>
 #anat{direction:ltr}
@@ -790,7 +798,7 @@ function tickClock(){var s=statusNow(),el=$('#clk');if(el){el.innerHTML='<span c
 
 /* ===== مدیریت: داده‌ها ===== */
 var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_chq_ov','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed','hsd_jamserialqty_fixed','hsd_jamdraft_fixed','hsd_jamcashdupe_fixed','hsd_jamselfparty_fixed'];
-var A={tab:'dash',q:'',m:0,y:0,st:'',pq:'',pe:0,ay:0,ax:null};
+var A={tab:'home',q:'',m:0,y:0,st:'',pq:'',pe:0,ay:0,ax:null};
 function applyOv(){var ov=ls('hsd_pov',{}),nw=ls('hsd_pnew',[]);nw.forEach(function(n){if(!P.some(function(p){return p.id===n.id}))P.push(n)});
   P.forEach(function(p){var o=ov[p.id];if(!o)return;if(o.t!=null&&o.t!==''){p.t=o.t;p.dn=o.t}if(o.p!=null)p.p=o.p;if(o.d!=null)p.d=o.d;if(o.a!=null)p.a=o.a;if(o.img)p.imgd=o.img;if(o.ds!=null)p.ds=o.ds;
     if(o.vp&&p.vr)p.vr.forEach(function(v,i){var x=o.vp[i];if(x){if(x.p!=null)v.p=x.p;if(x.a!=null)v.a=x.a}});if(o.hide)p.hid=p.hid||-1;else if(p.hid===-1)p.hid=0})}
@@ -813,12 +821,34 @@ function vAdmin(sub){document.title='مدیریت | هیدرولیک صنعت د
     var go=function(){hashPin($('#p1').value).then(function(h){if(h===a.pin){setSess();vAdmin(sub)}else $('#pe').textContent='رمز درست نیست.'})};$('#pgo').onclick=go;$('#p1').onkeydown=function(e){if(e.key==='Enter')go()};return}
   loadContacts();loadJCat();loadJInv();loadJCash();loadJChq();
   var m=/^inv-(.+)$/.exec(sub||'');if(m)return vInv(m[1]);
+  if(!A.tab)A.tab='home';
+  if(A.tab==='home')return vAdminHome();
   var ords=ls('hsd_orders',[]),iv=invs(),T2=[['dash','داشبورد'],['ord','سفارش‌ها ('+fn(ords.length)+')'],['inv','فاکتورها ('+fn(iv.length)+')'],['cust','مشتریان ('+fn(ls('hsd_cust',[]).length)+')'],['debt','بدهکاران ('+fn(ls('hsd_debt',[]).length)+')'],['sup','تامین‌کنندگان ('+fn(ls('hsd_sup',[]).length)+')'],['cred','بستانکاران ('+fn(ls('hsd_cred',[]).length)+')'],['chq','چک‌ها ('+fn(ls('hsd_chq',[]).length)+')'],['san','حساب صنایع (پیروز)'],['acc','حسابداری'],['prod','محصولات'],['parts','قطعات راهسازی'],['cal','تعطیلات'],['set','تنظیمات و پشتیبان']];
   var body={dash:tDash,ord:tOrd,inv:tInv,cust:tCust,debt:tDebt,sup:tSup,cred:tCred,chq:tChq,san:tSan,acc:tAcc,prod:tProd,parts:tParts,cal:tCal,set:tSet}[A.tab]();
-  setView('<div class="wrap adm" style="padding-top:28px"><div class="row noprint" style="justify-content:space-between"><h1 style="font-size:30px;margin-bottom:12px">پنل مدیریت</h1><button class="btn ghost" style="color:var(--ink)" id="lo">خروج</button></div><div class="chips noprint">'+T2.map(function(t){return '<button class="chip" data-at="'+t[0]+'" aria-pressed="'+(A.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div style="margin-top:16px" id="abody">'+body.h+'</div></div>',true);
+  setView('<div class="wrap adm" style="padding-top:28px"><div class="row noprint" style="justify-content:space-between"><h1 style="font-size:30px;margin-bottom:12px">پنل مدیریت</h1><div class="row" style="gap:8px"><button class="btn ghost" style="color:var(--ink)" id="toh">صفحهٔ اصلی پنل</button><button class="btn ghost" style="color:var(--ink)" id="lo">خروج</button></div></div><div class="chips noprint">'+T2.map(function(t){return '<button class="chip" data-at="'+t[0]+'" aria-pressed="'+(A.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div style="margin-top:16px" id="abody">'+body.h+'</div></div>',true);
   $('#lo').onclick=function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()};
+  $('#toh').onclick=function(){A.tab='home';vAdmin()};
   $$('[data-at]').forEach(function(b){b.onclick=function(){A.tab=b.dataset.at;vAdmin()}});
   if(body.b)body.b()}
+/* ===== صفحهٔ اصلی پنل (طرح کلاسیک) ===== */
+function jamScreen(head,tiles,exitLabel,onExit){
+  setView('<div class="wrap adm" style="padding-top:28px"><div class="jamwin"><div class="jamhead">'+esc(head)+'</div>'+
+   '<div class="jamgrid">'+tiles.map(function(t){return '<button class="jamtile" data-jh="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+
+   '<button class="jamexit" id="jhexit">'+esc(exitLabel||'خروج')+'</button></div>'+
+   '<div class="jamfoot">فروشگاه هیدرولیک صنعت دانا</div></div>'+
+   '<div class="row noprint" style="justify-content:center;margin-top:14px"><button class="btn ghost" style="color:var(--ink)" id="jhfull">نمایش منوی کامل (همهٔ بخش‌ها)</button></div></div>',true);
+  var go=function(tab,extra){A.tab=tab;if(extra)Object.keys(extra).forEach(function(k){A[k]=extra[k]});vAdmin()};
+  $$('[data-jh]').forEach(function(b){b.onclick=function(){var t=tiles.filter(function(x){return x[0]===b.dataset.jh})[0];if(t[2]==='__fn__')t[3]();else go(t[2],t[3])}});
+  $('#jhexit').onclick=onExit;
+  $('#jhfull').onclick=function(){A.tab='dash';vAdmin()}}
+function vAdminHome(){
+  var tiles=[['sup-in','وارادت کالا','inv',{knd:'purchase'}],['inv-new','صدور اسناد','__fn__',vAdminDocs],['inv-rep','گزارش اسناد','inv',{knd:null,rep:1}],
+   ['prod-rep','گزارش کالا','prod',{}],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
+   ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','parts',{}],['cal-rep','دوره‌ها','cal',{}]];
+  jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
+function vAdminDocs(){
+  var tiles=[['d-inv','سندفاکتور','inv',{knd:null}],['d-fin','سندمالی','acc',{}],['d-chqp','سندپرداخت چک','chq',{}],['d-chqr','سنددریافت چک','chq',{}],['d-mix','سندترکیبی','inv',{knd:null}]];
+  jamScreen('صدور اسناد',tiles,'برگشت',vAdminHome)}
 function kpi(l,v,c){return '<div class="card" style="padding:14px;flex:1 1 150px"><div class="muted" style="font-size:13px">'+l+'</div><div style="font-size:22px;font-weight:800;'+(c?'color:'+c:'')+'">'+v+'</div></div>'}
 function yrOf(v){var d=dOf(v);return d?d.y:0}
 /* ===== داشبورد ===== */
