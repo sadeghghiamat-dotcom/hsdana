@@ -789,7 +789,7 @@ function calModal(){var n=tehranNow(),Y=n.j.y,M=n.j.m;var o=document.createEleme
 function tickClock(){var s=statusNow(),el=$('#clk');if(el){el.innerHTML='<span class="dot '+(s.open?'on':'off')+'"></span>'+JW[s.n.wd]+' '+jfa(s.n.j)+' · <bdi dir="ltr">'+s.clock+'</bdi> · '+s.txt}}
 
 /* ===== مدیریت: داده‌ها ===== */
-var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_chq_ov','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed','hsd_jamserialqty_fixed','hsd_jamdraft_fixed'];
+var BK=['hsd_parts','hsd_cust','hsd_debt','hsd_sup','hsd_cred','hsd_chq','hsd_chq_ov','hsd_orders','hsd_inv','hsd_adm','hsd_exp','hsd_pov','hsd_pnew','hsd_hol','hsd_jcash_ov','hsd_jcat_ov','hsd_contacts_merged','hsd_jinv1405_merged','hsd_jamname_fixed','hsd_jamserial_fixed','hsd_jamserialqty_fixed','hsd_jamdraft_fixed','hsd_jamcashdupe_fixed'];
 var A={tab:'dash',q:'',m:0,y:0,st:'',pq:'',pe:0,ay:0,ax:null};
 function applyOv(){var ov=ls('hsd_pov',{}),nw=ls('hsd_pnew',[]);nw.forEach(function(n){if(!P.some(function(p){return p.id===n.id}))P.push(n)});
   P.forEach(function(p){var o=ov[p.id];if(!o)return;if(o.t!=null&&o.t!==''){p.t=o.t;p.dn=o.t}if(o.p!=null)p.p=o.p;if(o.d!=null)p.d=o.d;if(o.a!=null)p.a=o.a;if(o.img)p.imgd=o.img;if(o.ds!=null)p.ds=o.ds;
@@ -957,10 +957,10 @@ function jamCashBlock(){loadJCash();
     var jc=$('#jc2cred');if(jc)jc.onclick=function(){var l2=ls('hsd_cred',[]);l2.push({n:A.jcq2||'',m:'',ph:'',ad:'',ct:'',debt:sumAmt,paid:false});sv('hsd_cred',l2);toast('به بستانکاران اضافه شد — بررسی کنید');A.tab='cred';vAdmin()}
   }}}
 var JINV=[],jinvLoadState=0;
-function loadJInv(){if(jinvLoadState)return;jinvLoadState=1;Promise.all(['jam_inv_new.json','jam_inv_old_1.json','jam_inv_old_2.json','jam_inv_old_3.json','jam_inv_old_4.json','jam_inv_old_5.json'].map(function(u){return jf(u).catch(function(){return []})})).then(function(parts){JINV=[].concat.apply([],parts);jinvLoadState=2;merge1405Once();fixJamPartyNamesOnce();fixJamSerialsOnce();fixJamSerialQtyOnce();fixJamDraftNoOnce();if(A.tab==='inv'||A.tab==='acc')vAdmin()}).catch(function(){jinvLoadState=0})}
+function loadJInv(){if(jinvLoadState)return;jinvLoadState=1;Promise.all(['jam_inv_new.json','jam_inv_old_1.json','jam_inv_old_2.json','jam_inv_old_3.json','jam_inv_old_4.json','jam_inv_old_5.json'].map(function(u){return jf(u).catch(function(){return []})})).then(function(parts){JINV=[].concat.apply([],parts);jinvLoadState=2;merge1405Once();fixJamPartyNamesOnce();fixJamSerialsOnce();fixJamSerialQtyOnce();fixJamDraftNoOnce();fixJamCashDoubleMatchOnce();if(A.tab==='inv'||A.tab==='acc')vAdmin()}).catch(function(){jinvLoadState=0})}
 function merge1405Once(){if(ls('hsd_jinv1405_merged',false))return;
   var cands=JINV.filter(function(r){return (r.date||'').indexOf('1405/')===0});
-  if(cands.length){var il=invs();cands.forEach(function(r){il.unshift(jamToInv(r))});if(!sv('hsd_inv',il))return}
+  if(cands.length){var il=invs(),used=usedJamCashDocs();cands.forEach(function(r){il.unshift(jamToInv(r,used))});if(!sv('hsd_inv',il))return}
   sv('hsd_jinv1405_merged',true);if(A.tab&&!inSingleInv())vAdmin()}
 function fixJamPartyNamesOnce(){if(ls('hsd_jamname_fixed',false))return;
   var il=invs(),ch=0,re=/بدهکار:\s*([^\/]*?)\s*\/\s*بستانکار:\s*([^)]*?)\)/;
@@ -1014,6 +1014,17 @@ function fixJamDraftNoOnce(){if(ls('hsd_jamdraft_fixed',false))return;
     if(!cands.length)return;var dn=jamDraftNo(cands[0].desc);if(!dn)return;
     v.draft=dn;ch++});
   if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamdraft_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
+function fixJamCashDoubleMatchOnce(){if(ls('hsd_jamcashdupe_fixed',false))return;
+  var il=invs(),byDoc={},reRef=/تطبیق خودکار با تسویهٔ جم، سند #(.+)/;
+  il.forEach(function(v,ix){if(!v.note||!isJamNote(v.note))return;
+    (v.pays||[]).forEach(function(p,pi){var m=reRef.exec(p.ref||'');if(!m)return;var doc=m[1];
+      (byDoc[doc]=byDoc[doc]||[]).push({ix:ix,pi:pi})})});
+  var ch=0;
+  Object.keys(byDoc).forEach(function(doc){var g=byDoc[doc];if(g.length<2)return;
+    g.forEach(function(x){var v=il[x.ix];v.pays.splice(x.pi,1);if(!v.pays.length)v.st='صادر شده';
+      if(v.note&&v.note.indexOf('— تسویهٔ منطبق پیدا و ثبت شد.')>=0)v.note=v.note.replace('— تسویهٔ منطبق پیدا و ثبت شد.','— ⚠ تطبیق خودکار با تسویهٔ جم نامطمئن بود (چند فاکتور هم‌مبلغ برای همین طرف‌حساب) و برداشته شد؛ لطفاً دستی بررسی و تسویهٔ واقعی را ثبت کنید.');
+      ch++})});
+  if(ch&&!sv('hsd_inv',il))return;sv('hsd_jamcashdupe_fixed',true);if(ch&&A.tab&&!inSingleInv())vAdmin()}
 function serLenFor(it){var s=norm((it.t||'')+' '+(it.d||'')+' '+(it.b||'')+' '+(it.k||''));
   if(s.indexOf('کارتریج')>=0)return 6;
   if(s.indexOf('پیستونی')>=0||s.indexOf('پیستون')>=0)return 6;
@@ -1037,14 +1048,17 @@ function jamCustLookup(name){var nn=norm(name||'');if(!nn)return null;
   var b=(typeof CONTACTS!=='undefined'?CONTACTS:[]).filter(function(x){return norm(x.n||'')===nn})[0];
   if(b)return {src:'دفترچه تلفن',m:b.m||'',ad:b.ad||'',ct:'',nc:'',co:''};
   return null}
-function jamFindCashMatch(party,amt){if(jcashLoadState!==2||!amt)return null;var np=norm(party||'');if(!np)return null;
-  var cands=JCASH.filter(function(c){return Math.round(num(c.amt))===Math.round(amt)&&(norm(c.deb||'')===np||norm(c.cre||'')===np)});
+function jamFindCashMatch(party,amt,used){if(jcashLoadState!==2||!amt)return null;var np=norm(party||'');if(!np)return null;
+  var cands=JCASH.filter(function(c){return Math.round(num(c.amt))===Math.round(amt)&&(norm(c.deb||'')===np||norm(c.cre||'')===np)&&(!used||!used[c.doc])});
   return cands.length===1?cands[0]:null}
-function jamToInv(r){var knd=jamKnd(r),custName=jamParty(r),ser=jamSerials(r.desc),look=jamCustLookup(custName)||{};
+function usedJamCashDocs(){var used={},reRef=/تطبیق خودکار با تسویهٔ جم، سند #(.+)/;
+  invs().forEach(function(v){(v.pays||[]).forEach(function(p){var m=reRef.exec(p.ref||'');if(m)used[m[1]]=true})});
+  return used}
+function jamToInv(r,used){var knd=jamKnd(r),custName=jamParty(r),ser=jamSerials(r.desc),look=jamCustLookup(custName)||{};
   var items=(r.items||[]).map(function(it){return {t:it.n,k:it.c,d:(it.b?'برند/نوع: '+it.b:''),q:it.q||1,u:it.up||0,off:0}});
   jamAssignSerials(items,ser);
-  var pays=[],st='صادر شده',cm=jamFindCashMatch(custName,num(r.amt));
-  if(cm){pays.push({d:cm.date,a:num(cm.amt),m:'نقد',acc:'',ref:'تطبیق خودکار با تسویهٔ جم، سند #'+cm.doc});st='پرداخت‌شده'}
+  var pays=[],st='صادر شده',cm=jamFindCashMatch(custName,num(r.amt),used);
+  if(cm){pays.push({d:cm.date,a:num(cm.amt),m:'نقد',acc:'',ref:'تطبیق خودکار با تسویهٔ جم، سند #'+cm.doc});st='پرداخت‌شده';if(used)used[cm.doc]=true}
   return {no:nextNo(),knd:knd,date:r.date,draft:jamDraftNo(r.desc)||'',cust:{n:custName,m:look.m||'',ct:look.ct||'',ad:look.ad||'',nc:look.nc||'',co:look.co||''},items:items,disc:r.disc||0,ship:0,tax:0,note:'سند واقعی از سابقهٔ حساب جم، سند #'+r.no+' (بدهکار: '+(r.deb||'—')+' / بستانکار: '+(r.cre||'—')+(ser.length?' / سریال: '+ser.join('، '):'')+') — طرف حساب: '+(custName||'—')+(look.src?' — اطلاعات تماس از «'+look.src+'» تکمیل شد':'')+(cm?' — تسویهٔ منطبق پیدا و ثبت شد':'')+'.',st:st,sl:true,sn:true,due:'',pays:pays}}
 function jamSerialBlock(){loadJInv();
   var qraw=(A.jsq||'').trim(),q=qraw.replace(/\D/g,'');
@@ -1075,10 +1089,11 @@ function jamInvBlock(){loadJInv();
     var pp=$('#jipr');if(pp)pp.onclick=function(){A.jip=pg2-1;vAdmin()};
     var nn=$('#jinx');if(nn)nn.onclick=function(){A.jip=pg2+1;vAdmin()};
     $$('[data-jiconv]').forEach(function(b){b.onclick=function(){var r=l[+b.dataset.jiconv];if(!r)return;
-      var v=jamToInv(r),il=invs();il.unshift(v);sv('hsd_inv',il);toast('فاکتور ساخته شد؛ در حال باز کردن...');location.hash='admin-inv-'+v.no}});
+      var v=jamToInv(r,usedJamCashDocs()),il=invs();il.unshift(v);sv('hsd_inv',il);toast('فاکتور ساخته شد؛ در حال باز کردن...');location.hash='admin-inv-'+v.no}});
     var jbulk=$('#jibulk');if(jbulk)jbulk.onclick=function(){if(!confirm('تبدیل دسته‌جمعی '+fn(l.length)+' سند به فاکتور واقعی؟ اگر به سقف حافظه برسیم، به‌صورت خودکار متوقف می‌شود و همان مقدار ذخیره‌شده می‌ماند.'))return;
-      var il=invs(),made=0;for(var i=0;i<l.length;i++){var v=jamToInv(l[i]);var tryIl=[v].concat(il);
-        try{sv('hsd_inv',tryIl);il=tryIl;made++}catch(e){toast(made+' فاکتور تبدیل شد؛ حافظهٔ مرورگر پر شد و متوقف شدیم.');vAdmin();return}}
+      var il=invs(),made=0,used=usedJamCashDocs();for(var i=0;i<l.length;i++){var v=jamToInv(l[i],used);var tryIl=[v].concat(il);
+        if(!sv('hsd_inv',tryIl)){toast(made+' فاکتور تبدیل شد؛ حافظهٔ مرورگر پر شد و متوقف شدیم.');vAdmin();return}
+        il=tryIl;made++}
       toast(made+' فاکتور با موفقیت تبدیل شد.');vAdmin()}
   }}}
 var JCAT=[],jcatLoadState=0;
