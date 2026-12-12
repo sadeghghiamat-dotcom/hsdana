@@ -845,6 +845,7 @@ function vAdminHome(){
   var tiles=[['sup-in','وارادت کالا','inv',{knd:'purchase'}],['inv-new','صدور اسناد','__fn__',vAdminDocs],['inv-rep','گزارش اسناد','__fn__',vAdminReports],
    ['prod-rep','گزارش کالا','__fn__',vAdminProdReports],['people-rep','گزارش اشخاص','cust',{}],['acc-rep','دفاتر مالی','acc',{}],
    ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','parts',{}],['cal-rep','دوره‌ها','cal',{}]];
+  tiles[4]=['people-rep','گزارش اشخاص','__fn__',vAdminPeopleReports];
   jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
 function vAdminDocs(){
   var tiles=[['d-inv','سندفاکتور','inv',{knd:null}],['d-fin','سندمالی','acc',{}],['d-chqp','سندپرداخت چک','chq',{}],['d-chqr','سنددریافت چک','chq',{}],['d-mix','سندترکیبی','inv',{knd:null}]];
@@ -855,6 +856,10 @@ function vAdminReports(){
 function vAdminProdReports(){
   var tiles=[['p-card','گزارش کاردکس','prod',{}],['p-stock','گزارش موجودی','prod',{}],['p-kind','گزارش نوع جنس','prod',{}],['p-store','گزارش انبار','prod',{}],['p-profit','گزارش سود کالا','prod',{}],['p-loc','گزارش محل کالا','prod',{}]];
   jamScreen('گزارش کالا',tiles,'برگشت',vAdminHome)}
+function vAdminPeopleReports(){
+  var tiles=[['pp-debt','بدهکاران','debt',{}],['pp-cred','بستانکاران','cred',{}],['pp-bill','صورتحساب','cust',{}],['pp-pgood','کالا شخص','cust',{}],
+   ['pp-debt0','بدهکاران بدون عملیات','debt',{}],['pp-debt1','بدهکاران با عملیات','debt',{}],['pp-cred0','بستانکاران بدون عملیات','cred',{}],['pp-cred1','بستانکاران با عملیات','cred',{}]];
+  jamScreen('وضعیت اشخاص',tiles,'برگشت',vAdminHome)}
 function kpi(l,v,c){return '<div class="card" style="padding:14px;flex:1 1 150px"><div class="muted" style="font-size:13px">'+l+'</div><div style="font-size:22px;font-weight:800;'+(c?'color:'+c:'')+'">'+v+'</div></div>'}
 function yrOf(v){var d=dOf(v);return d?d.y:0}
 /* ===== داشبورد ===== */
