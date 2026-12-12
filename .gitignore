@@ -1,0 +1,19 @@
+# Sensitive Jam accounting archive — admin-only, never served publicly.
+# Kept on disk locally for the admin panel and for build_local.py's offline build.
+contacts.json
+debtors.json
+jam_cash.json
+jam_catalog.json
+jam_cheques.json
+jam_inv_new.json
+jam_inv_old_1.json
+jam_inv_old_2.json
+jam_inv_old_3.json
+jam_inv_old_4.json
+jam_inv_old_5.json
+jam_regions.json
+jam_sales_summary.json
+sanaye_ledger.json
+
+# Local-only standalone admin build (large, embeds all of the above)
+hsdana-local.html
