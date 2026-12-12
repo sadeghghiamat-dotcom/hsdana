@@ -399,6 +399,7 @@ var CFG={
   cur:'ریال',                // تأیید شد: برنامه جم و TotalRialToPay همه به ریالند؛ قیمت‌های محصولات سایت هم هم‌مقیاس همین اعدادند، پس همه‌جا ریال است
   wa:'989122259083',
   phone:'09122259083',
+  notifyUrl:'https://hsd-order-notify.sadeghghiamat.workers.dev',
   address:'تهران، خیابان قزوین، زیر پل، جنب گاراژ جهان‌نما، پلاک ۵۷۵',
   imgBase:'images/',
   shipping:[
@@ -745,7 +746,8 @@ function vCheckout(){document.title='ثبت سفارش | هیدرولیک صنع
     var items=cart.map(function(l){var x=line(l);return {t:T(x.p),k:x.code,d:x.desc,q:l.qty,u:x.unit,pid:x.p.id,sel:l.sel}});
     var code='HSD-'+Date.now().toString(36).toUpperCase().slice(-6);
     var od={code:code,at:new Date().toLocaleDateString('fa-IR'),items:items,total:t.sum,cust:o,sh:sh.name,py:py.name,note:g('nt'),st:'در انتظار تأیید کارشناس'};
-    var ords=ls('hsd_orders',[]);ords.unshift(od);sv('hsd_orders',ords);sv('hsd_profile',o);cart=[];save();vDone(od)}}
+    var ords=ls('hsd_orders',[]);ords.unshift(od);sv('hsd_orders',ords);sv('hsd_profile',o);notifyNewOrder(od);cart=[];save();vDone(od)}}
+function notifyNewOrder(od){if(!CFG.notifyUrl)return;try{fetch(CFG.notifyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(od)}).catch(function(){})}catch(e){}}
 function waText(od){var s='سفارش '+od.code+'\n';od.items.forEach(function(i){s+='- '+i.t+(i.d?' ('+i.d+')':'')+' × '+i.q+' = '+fmt(i.u*i.q)+' '+CFG.cur+'\n'});
   s+='جمع: '+fmt(od.total)+' '+CFG.cur+'\nارسال: '+od.sh+'\nپرداخت: '+od.py+'\nنام: '+od.cust.n+'\nتلفن: '+od.cust.m+'\nنشانی: '+od.cust.pv+' '+od.cust.ct+' '+od.cust.ad+(od.note?'\nتوضیحات: '+od.note:'');return s}
 function vDone(od){document.title='سفارش ثبت شد | هیدرولیک صنعت دانا';var txt=waText(od);
