@@ -124,6 +124,23 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .jaminv table.pf thead th{background:linear-gradient(#ffe9a8,#f0c250)!important;color:#3a2a10!important;border-color:#b8ae3a!important}
 .jaminv .fld input,.jaminv .fld select,.jaminv .fld textarea,.jaminv>div>input{background:#fff;border:1px solid #9fae6e!important;border-radius:2px!important}
 .jaminv .fr,.jaminv .cl{background:#f3f7ea;border:1px solid #c7d4b4;border-radius:4px;padding:8px;margin-inline:0}
+.jfwin{max-width:980px;margin:0 auto;border:1px solid #9a8a6a;border-radius:2px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.25);background:#fff}
+.jfhead{background:linear-gradient(#f0b35e,#d98c3f);color:#3a2a10;text-align:center;font-size:16px;font-weight:700;padding:6px 10px;border-bottom:1px solid #b06a1e}
+.jfrow{display:flex;border-bottom:1px solid #c9c9c9}
+.jfcell{flex:1;border-inline-start:1px solid #c9c9c9;padding:5px 8px;font-size:13px;display:flex;align-items:center;gap:6px}
+.jfcell:first-child{border-inline-start:0}
+.jfcell label{color:#333;white-space:nowrap;font-size:12.5px}
+.jfcell input,.jfcell select{flex:1;border:1px solid #b9c3cc;border-radius:2px;padding:3px 5px;font-size:13px;min-width:0;background:#fff}
+.jfcell select.jfsel-hi{background:#ffe9a8;border-color:#d9a63e}
+.jftable{width:100%;border-collapse:collapse;font-size:13px}
+.jftable th{background:linear-gradient(#ffe9a8,#f0c250);border:1px solid #b8ae3a;padding:5px;font-weight:700;color:#3a2a10}
+.jftable td{border:1px solid #d8d8d8;padding:4px;height:26px}
+.jfbody{min-height:220px;border-bottom:1px solid #c9c9c9}
+.jfbar{height:22px;background:linear-gradient(#8fd96a,#4fae2e);border:1px solid #3c8a22;border-radius:2px}
+.jfblue{background:#d7ecf3!important}
+.jftools{display:flex;border-top:1px solid #c9c9c9}
+.jftools button{flex:1;border-inline-start:1px solid #c9c9c9;background:linear-gradient(#f3f3f3,#d8d8d8);border-top:0;border-bottom:0;border-radius:0;padding:10px 4px;font-size:13px;cursor:pointer}
+.jftools button:first-child{border-inline-start:0}
 </style>
 <style>
 #anat{direction:ltr}
@@ -852,9 +869,26 @@ function vAdminHome(){
    ['set-def','تعاریف','set',{}],['parts-rep','انبارگردانی','__fn__',vAdminInvCount],['cal-rep','دوره‌ها','cal',{}]];
   tiles[4]=['people-rep','گزارش اشخاص','__fn__',vAdminPeopleReports];
   jamScreen('بنام آنکه جان را فکرت آموخت',tiles,'خروج',function(){try{localStorage.removeItem('hsd_adm_ok')}catch(e){}window.__adm=0;vAdmin()})}
+function vAdminFactorExact(){
+  var n=tehranNow().j,no=nextNo();
+  var cols=['سودهرواحد','مدل دستگاه','قیمت کل','قیمت واحد','تعداد جنس','نام فنی','شماره فنی','ف کمبانی'];
+  var h='<div class="wrap adm" style="padding-top:28px"><div class="jfwin">'+
+   '<div class="jfhead">فاکتور</div>'+
+   '<div class="jfrow"><div class="jfcell" style="flex:0 0 90px">'+esc(no)+'</div><div class="jfcell" style="flex:2">پیش‌نویس<input></div><div class="jfcell" style="flex:0 0 150px">کاربر ص</div><div class="jfcell" style="flex:0 0 130px">تاریخ<input class="lat" value="'+esc(jstr(n))+'"></div></div>'+
+   '<div class="jfrow"><div class="jfcell" style="flex:2">طرف حساب<input></div><div class="jfcell" style="flex:1"><select class="jfsel-hi"><option>خریدار</option><option>فروشنده</option></select></div><div class="jfcell" style="flex:1">نوع فاکتور فروش</div></div>'+
+   '<div class="jfrow"><div class="jfcell">ضریب فروش<input></div></div>'+
+   '<div class="jfbody"><table class="jftable"><thead><tr><th style="width:26px">ف</th>'+cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody><tr><td>1</td>'+cols.map(function(){return '<td></td>'}).join('')+'</tr></tbody></table></div>'+
+   '<div class="jfrow"><div class="jfcell" style="flex:0 0 140px">تاریخ تسویه<input class="lat" value="'+esc(jstr(n))+'"></div><div class="jfcell">هزینه<input></div><div class="jfcell">مالیات بر ارزش افزوده<input style="max-width:60px"></div><div class="jfcell">تخفیف<input></div><div class="jfcell jfblue" style="flex:0 0 150px">جمع کل</div></div>'+
+   '<div class="jfrow"><div class="jfcell" style="flex:2"><div class="jfbar" style="flex:1"></div></div><div class="jfcell">مانده حساب<input></div><div class="jfcell jfblue" style="flex:0 0 150px">قابل پرداخت</div></div>'+
+   '<div class="jfrow"><div class="jfcell">شرح<input></div></div>'+
+   '<div class="jftools"><button id="jfpr">چاپ</button><button id="jfsv">ثبت شود</button><button id="jfcash">دریافت نقدی</button><button id="jfchq">دریافت چک</button><button id="jfwh">چاپ حواله انبار</button></div>'+
+   '</div><div class="row noprint" style="justify-content:center;margin-top:14px"><button class="btn ghost" style="color:var(--ink)" id="jfback">برگشت</button></div></div>';
+  setView(h,true);
+  $('#jfback').onclick=function(){A.tab='home';vAdmin()};
+  $('#jfsv').onclick=function(){toast('این نسخه فقط نمایشی است؛ مرحلهٔ بعد وصل می‌شود')}}
 function newInvGo(knd){var v={no:nextNo(),knd:knd||'sale',date:jdate(),cust:{n:'',m:'',ct:'',ad:''},items:[],disc:0,ship:0,tax:0,note:'',st:'پیش‌فاکتور',sl:true,sn:true,due:'',pays:[]};var l=invs();l.unshift(v);sv('hsd_inv',l);location.hash='admin-inv-'+v.no}
 function vAdminDocs(){
-  var tiles=[['d-inv','سندفاکتور','__fn__',function(){newInvGo('sale')}],['d-fin','سندمالی','acc',{}],['d-chqp','سندپرداخت چک','chq',{}],['d-chqr','سنددریافت چک','chq',{}],['d-mix','سندترکیبی','__fn__',function(){newInvGo('sale')}]];
+  var tiles=[['d-inv','سندفاکتور','__fn__',function(){newInvGo('sale')}],['d-fin','سندمالی','acc',{}],['d-chqp','سندپرداخت چک','chq',{}],['d-chqr','سنددریافت چک','chq',{}],['d-mix','سندترکیبی','__fn__',function(){newInvGo('sale')}],['d-inv2','سندفاکتور (نمونهٔ دقیق جدید)','__fn__',vAdminFactorExact]];
   jamScreen('صدور اسناد',tiles,'برگشت',vAdminHome)}
 function vAdminReports(){
   var tiles=[['r-day','گزارش روزانه','dash',{}],['r-chq','گزارش چک','chq',{}],['r-fin','گزارش مالی','acc',{}],['r-inv','گزارش فاکتور','inv',{knd:null}],['r-mix','گزارش ترکیبی','inv',{knd:null}]];
