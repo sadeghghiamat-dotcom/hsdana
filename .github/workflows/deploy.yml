@@ -24,14 +24,17 @@ jobs:
           region = ir-central1
           s3 =
               addressing_style = path
+              signature_version = s3v4
           EOF
 
       - name: Sync site files to ArvanCloud bucket
         run: |
           aws --endpoint-url https://s3.ir-central1.arvanstorage.ir \
             s3 sync . "s3://${{ secrets.ARVAN_BUCKET }}" \
+            --region ir-central1 \
             --delete \
             --acl public-read \
+            --debug \
             --exclude ".git/*" \
             --exclude ".github/*" \
             --exclude "*.gitignore" \
