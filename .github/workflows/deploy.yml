@@ -27,13 +27,14 @@ jobs:
               signature_version = s3v4
           EOF
 
-      - name: Sync site files to ArvanCloud bucket
+      - name: Sync site files to ArvanCloud bucket (long-cache assets)
         run: |
           aws --endpoint-url https://s3.ir-central1.arvanstorage.ir \
             s3 sync . "s3://${{ secrets.ARVAN_BUCKET }}" \
             --region ir-central1 \
             --delete \
             --acl public-read \
+            --cache-control "public, max-age=3600" \
             --debug \
             --exclude ".git/*" \
             --exclude ".github/*" \
@@ -49,4 +50,22 @@ jobs:
             --exclude "sanaye_ledger.json" \
             --exclude "hsdana-local.html" \
             --exclude "build_local.py" \
-            --exclude "CNAME"
+            --exclude "CNAME" \
+            --exclude "index.html" \
+            --exclude "products.json" \
+            --exclude "specs.json" \
+            --exclude "parts.json" \
+            --exclude "manifest.webmanifest" \
+            --exclude "sw.js"
+
+      - name: Re-upload no-cache files (always-fresh: app shell, data, service worker)
+        run: |
+          for f in index.html products.json specs.json parts.json manifest.webmanifest sw.js; do
+            if [ -f "$f" ]; then
+              aws --endpoint-url https://s3.ir-central1.arvanstorage.ir \
+                s3 cp "$f" "s3://${{ secrets.ARVAN_BUCKET }}/$f" \
+                --region ir-central1 \
+                --acl public-read \
+                --cache-control "no-cache, max-age=0, must-revalidate"
+            fi
+          done
