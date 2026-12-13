@@ -468,7 +468,7 @@ function defSel(p){var s=[];p.op.forEach(function(o){var v=o.v.slice();if(okind(
   if(p.vr.length){var f=p.vr.filter(function(v){return v.a})[0]||p.vr[0];s=f.o.slice()}return s}
 function selOf(p){var s=S.sel[p.id];if(!s||s.length!==p.op.length){s=defSel(p);S.sel[p.id]=s}return s}
 function vIdx(p,sel){var vi=-1;if(p.vr.length)p.vr.forEach(function(v,i){if(vi<0&&v.o.every(function(x,k){return x===sel[k]}))vi=i});return vi}
-function priceOf(p,sel){var vi=vIdx(p,sel),v=vi>=0?p.vr[vi]:null,bad=p.vr.length&&vi<0,pr=v?v.p:p.p,d=v?v.d:p.d,av=bad?false:(v?v.a:p.a);return {vi:vi,pr:pr,d:d,av:av,f:fin(pr,d),bad:!!bad}}
+function priceOf(p,sel){var vi=vIdx(p,sel),v=vi>=0?p.vr[vi]:null,bad=p.vr.length&&vi<0,pr=v?v.p:p.p,d=v?v.d:p.d,av=true;return {vi:vi,pr:pr,d:d,av:av,f:fin(pr,d),bad:!!bad}}
 function pickVal(p,sel,i,val){var n=sel.slice();n[i]=val;if(!p.vr.length)return n;var best=null,bs=-1;
   p.vr.forEach(function(v){if(v.o[i]!==val)return;var s=v.a?1000:0;v.o.forEach(function(x,k){if(k!==i&&x===sel[k])s++});if(s>bs){bs=s;best=v}});return best?best.o.slice():n}
 function okHere(p,sel,i,val){if(!p.vr.length)return true;return p.vr.some(function(v){return v.a&&v.o[i]===val&&v.o.every(function(x,k){return k===i||x===sel[k]})})}
