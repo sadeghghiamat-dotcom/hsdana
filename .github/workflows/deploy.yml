@@ -22,6 +22,8 @@ jobs:
           cat > ~/.aws/config << EOF
           [default]
           region = ir-central1
+          s3 =
+              addressing_style = path
           EOF
 
       - name: Sync site files to ArvanCloud bucket
