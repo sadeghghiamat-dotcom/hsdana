@@ -58,7 +58,7 @@ jobs:
             --exclude "manifest.webmanifest" \
             --exclude "sw.js"
 
-      - name: Re-upload no-cache files (always-fresh: app shell, data, service worker)
+      - name: "Re-upload no-cache files (always-fresh app shell, data, service worker)"
         run: |
           for f in index.html products.json specs.json parts.json manifest.webmanifest sw.js; do
             if [ -f "$f" ]; then
