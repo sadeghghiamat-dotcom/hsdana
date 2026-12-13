@@ -1,0 +1,47 @@
+name: Deploy to ArvanCloud Object Storage
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS CLI for ArvanCloud S3
+        run: |
+          mkdir -p ~/.aws
+          cat > ~/.aws/credentials << EOF
+          [default]
+          aws_access_key_id = ${{ secrets.ARVAN_ACCESS_KEY }}
+          aws_secret_access_key = ${{ secrets.ARVAN_SECRET_KEY }}
+          EOF
+          cat > ~/.aws/config << EOF
+          [default]
+          region = ir-central1
+          EOF
+
+      - name: Sync site files to ArvanCloud bucket
+        run: |
+          aws --endpoint-url https://s3.ir-central1.arvanstorage.ir \
+            s3 sync . "s3://${{ secrets.ARVAN_BUCKET }}" \
+            --delete \
+            --acl public-read \
+            --exclude ".git/*" \
+            --exclude ".github/*" \
+            --exclude "*.gitignore" \
+            --exclude "contacts.json" \
+            --exclude "debtors.json" \
+            --exclude "jam_cash.json" \
+            --exclude "jam_cheques.json" \
+            --exclude "jam_inv_new.json" \
+            --exclude "jam_inv_old_*.json" \
+            --exclude "jam_regions.json" \
+            --exclude "jam_sales_summary.json" \
+            --exclude "sanaye_ledger.json" \
+            --exclude "hsdana-local.html" \
+            --exclude "build_local.py" \
+            --exclude "CNAME"
