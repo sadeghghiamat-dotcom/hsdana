@@ -104,6 +104,9 @@ h1,h2,h3{text-wrap:balance;margin:0;line-height:1.35}
 .cfg.go #anat[data-sel=housing] .pt:not(.g-housing),.cfg.go #anat[data-sel=cart] .pt:not(.g-cart),.cfg.go #anat[data-sel=ring] .pt:not(.g-ring),.cfg.go #anat[data-sel=shaft] .pt:not(.g-shaft){opacity:.45}
 #anat .pulse{animation:pulsea 1.8s ease-in-out infinite}
 #anat .lbl{pointer-events:none}
+#anat .shine{fill:url(#shineGrad);mix-blend-mode:screen;animation:shineMove 2.6s linear infinite;transform-box:fill-box}
+@keyframes shineMove{0%{transform:translateX(0)}100%{transform:translateX(520px)}}
+@media (prefers-reduced-motion:reduce){#anat .shine{animation:none;opacity:0}}
 .cfp{background:#0F1B28;border:1px solid #22374D;border-radius:14px;padding:18px;color:#fff;text-align:right}
 .cs{margin-bottom:14px}.cst{font-size:13px;color:#8FA1B2;margin-bottom:6px;display:flex;align-items:center;gap:8px}
 .cst i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#1B3248;color:#EBCB8A;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
@@ -537,13 +540,16 @@ function cfMaster(){var fm=CF.part;if(fm==='pump'&&CF.mode==='double')fm='double
 var ANAT=(function(){
   function im(f,x,y,w,h,e){return '<image href="images/'+f+'.webp" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+(e||'')+'/>'}
   function cell(x,y,w,h){return '<rect class="cell" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12"/>'}
-  return '<svg id="anat" viewBox="0 0 720 460" role="group" aria-label="کالبدشکافی پمپ پره‌ای: برای انتخاب، روی قطعه بزنید"><defs><radialGradient id="gBg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1B3248"/><stop offset="1" stop-color="#0B1622"/></radialGradient></defs>'+
+  return '<svg id="anat" viewBox="0 0 720 460" role="group" aria-label="کالبدشکافی پمپ پره‌ای: برای انتخاب، روی قطعه بزنید"><defs><radialGradient id="gBg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1B3248"/><stop offset="1" stop-color="#0B1622"/></radialGradient>'+
+  '<linearGradient id="shineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
+  '<mask id="shaftMask" maskContentUnits="userSpaceOnUse"><g transform="translate(300,372) rotate(-90)">'+im('cut_shaft',0,0,50,396)+'</g></mask></defs>'+
   '<rect width="720" height="460" rx="14" fill="url(#gBg)"/>'+
   '<g class="pt g-pump" data-part="pump" tabindex="0" role="button" aria-label="پمپ کامل">'+cell(12,10,262,246)+im('cut_pump',22,22,242,212)+'</g>'+
   '<g class="pt g-housing" data-part="housing" tabindex="0" role="button" aria-label="پوسته پمپ همراه با شافت">'+cell(286,10,200,246)+im('cut_housing',296,22,180,211)+'</g>'+
   '<g class="pt g-cart" data-part="cart" tabindex="0" role="button" aria-label="کارتریج">'+cell(498,10,210,246)+im('cut_v',514,20,176,220,'id="anat-c"')+'</g>'+
   '<g class="pt g-ring" data-part="ring" tabindex="0" role="button" aria-label="رینگ">'+cell(12,270,262,178)+im('cut_ring',28,282,230,156)+'</g>'+
-  '<g class="pt g-shaft" data-part="shaft" tabindex="0" role="button" aria-label="شافت">'+cell(286,270,422,178)+'<g transform="translate(300,372) rotate(-90)">'+im('cut_shaft',0,0,50,396)+'</g></g>'+
+  '<g class="pt g-shaft" data-part="shaft" tabindex="0" role="button" aria-label="شافت">'+cell(286,270,422,178)+'<g transform="translate(300,372) rotate(-90)">'+im('cut_shaft',0,0,50,396)+'</g>'+
+  '<rect class="shine" x="180" y="270" width="100" height="178" mask="url(#shaftMask)"/></g>'+
   '<g class="lbl" fill="#EBCB8A" font-size="15" font-weight="700" font-family="Vazirmatn,sans-serif" text-anchor="middle"><text x="143" y="250">پمپ کامل</text><text x="386" y="250">پوسته</text><text x="603" y="250">کارتریج</text><text x="143" y="442">رینگ</text><text x="497" y="442">شافت (تک‌خار / هزارخار)</text></g></svg>'})();
 function cfHTML(){var m=cfMaster(),dbl=CF.part==='pump'||CF.part==='shaft'||CF.part==='housing',h='';
   h+='<div class="cs"><div class="cst"><i>۱</i>قطعه</div><div class="chips2" role="group" aria-label="قطعه">'+PARTL.map(function(x){return '<button class="chip2" data-cp="'+x[0]+'" aria-pressed="'+(CF.part===x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
